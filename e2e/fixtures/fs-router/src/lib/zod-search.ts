@@ -1,5 +1,5 @@
 import type { Unstable_SearchCodec } from 'waku/router';
-import { z } from 'zod';
+import * as z from 'zod';
 
 const schema = z.object({
   q: z.string().default(''),

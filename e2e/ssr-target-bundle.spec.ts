@@ -41,27 +41,36 @@ test.describe(`ssr-target-bundle`, () => {
 
     test('image exists in folder public/assets', async () => {
       const imagePath = path.join(fixtureDir, 'dist', 'public', 'assets');
-      const files = readdirSync(imagePath);
+      const files = readdirSync(imagePath, {
+        recursive: true,
+        encoding: 'utf8',
+      });
       const imageExists = files.some((file) =>
-        file.startsWith('image-not-inlined-'),
+        /^image-not-inlined[.-]/.test(path.basename(file)),
       );
       expect(imageExists).toBe(true);
     });
 
     test('json public linked exists in folder public/assets', async () => {
       const imagePath = path.join(fixtureDir, 'dist', 'public', 'assets');
-      const files = readdirSync(imagePath);
+      const files = readdirSync(imagePath, {
+        recursive: true,
+        encoding: 'utf8',
+      });
       const imageExists = files.some((file) =>
-        file.startsWith('json-public-linked-'),
+        /^json-public-linked[.-]/.test(path.basename(file)),
       );
       expect(imageExists).toBe(true);
     });
 
     test('json private NOT exists in folder public/assets', async () => {
       const imagePath = path.join(fixtureDir, 'dist', 'public', 'assets');
-      const files = readdirSync(imagePath);
+      const files = readdirSync(imagePath, {
+        recursive: true,
+        encoding: 'utf8',
+      });
       const imageExists = files.some((file) =>
-        file.startsWith('json-private-'),
+        /^json-private[.-]/.test(path.basename(file)),
       );
       expect(imageExists).not.toBe(true);
     });

@@ -9,7 +9,7 @@ export const StyledComponentsRegistry = ({
 }: {
   children: ReactNode;
 }) => {
-  if (import.meta.env.SSR) {
+  if (typeof document === 'undefined') {
     const sheet = new ServerStyleSheet();
 
     insertServerHTML(() => {

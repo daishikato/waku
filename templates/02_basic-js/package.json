@@ -16,10 +16,8 @@
     "waku": "1.0.0-rc.6"
   },
   "devDependencies": {
-    "@rolldown/plugin-babel": "^0.3.2",
-    "@tailwindcss/vite": "4.3.5",
-    "@vitejs/plugin-react": "^6.2.0",
-    "babel-plugin-react-compiler": "^1.0.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "postcss": "^8.5.15",
     "tailwindcss": "^4.3.5"
   }
 }

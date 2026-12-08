@@ -1,4 +1,5 @@
 declare global {
+  var __WAKU_IS_BUILD__: boolean | undefined;
   var __WAKU_BUNDLE_CONFIG__:
     import('./utils-isomorphic/bundle-config.js').BundleConfig | undefined;
   var __WAKU_RSC_RELOAD_LISTENERS__: (() => void)[] | undefined;

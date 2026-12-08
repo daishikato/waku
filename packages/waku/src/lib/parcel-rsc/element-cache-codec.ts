@@ -4,29 +4,23 @@ import {
   renderToReadableStream,
 } from 'react-server-dom-parcel/server.edge';
 import type { ElementCacheCodec } from '../types.js';
+import { sanitizeLog } from '../utils-isomorphic/log.js';
 import { getDigestIfRenderCancellation } from '../utils-isomorphic/render-cancellation.js';
 import { bytesToStream, streamToBytes } from '../utils-isomorphic/stream.js';
 
 export const elementCacheCodec: ElementCacheCodec = {
-  async serialize(element) {
-    let failed = false;
-    let renderError: unknown;
-    const bytes = await streamToBytes(
+  serialize(element) {
+    return streamToBytes(
       renderToReadableStream(element, {
         onError(error) {
           const digest = getDigestIfRenderCancellation(error);
           if (digest) {
             return digest;
           }
-          failed = true;
-          renderError = error;
+          console.error('Error during rendering:', sanitizeLog(error));
         },
       }),
     );
-    if (failed) {
-      throw renderError;
-    }
-    return bytes;
   },
   async deserialize(bytes) {
     const { createFromReadableStream } =

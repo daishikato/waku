@@ -12,7 +12,7 @@ import {
 import { createRequire } from 'node:module';
 import { createConnection, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { info, notice, warning } from '@actions/core';
@@ -59,7 +59,7 @@ export const getAvailablePort = async (): Promise<number> => {
   });
 };
 
-const PORT_WAIT_TIMEOUT_MS = 30_000;
+const PORT_WAIT_TIMEOUT_MS = process.env.CI ? 120_000 : 30_000;
 
 export const waitForPortReady = async (port: number): Promise<void> =>
   new Promise((resolve, reject) => {
@@ -350,10 +350,15 @@ export const prepareNormalSetup = (
       cp.stdout?.on('data', (data) => callback(data.toString()));
       cp.stderr?.on('data', (data) => callback(data.toString()));
     }
-    if (!options?.cmd && mode !== 'STATIC') {
-      await waitForServerReadyMessage(cp);
+    try {
+      if (!options?.cmd && mode !== 'STATIC') {
+        await waitForServerReadyMessage(cp);
+      }
+      await waitForPortReady(port);
+    } catch (error) {
+      await terminate(cp);
+      throw error;
     }
-    await waitForPortReady(port);
     const stopApp = async () => {
       await terminate(cp);
       await waitForPortClosed(port);
@@ -404,9 +409,10 @@ const patchMonorepoPackageJson = (standaloneDir: string) => {
 
 // pnpm 11 ignores package.json `pnpm.overrides`. Standalone installs need the
 // same block from the repo's pnpm-workspace.yaml, plus the packed waku tarball.
-const readPnpmWorkspaceOverrides = async (): Promise<
-  Record<string, string>
-> => {
+const readPnpmWorkspaceSettings = async (): Promise<{
+  overrides?: Record<string, string>;
+  allowBuilds?: Record<string, boolean>;
+}> => {
   const { stdout } = await execAsync(
     'pnpm config list --json --location project',
     {
@@ -414,13 +420,14 @@ const readPnpmWorkspaceOverrides = async (): Promise<
       timeout: EXEC_TIMEOUT_MS,
     },
   );
-  return JSON.parse(stdout).overrides ?? {};
+  return JSON.parse(stdout);
 };
 
 const writePnpmWorkspaceFile = (
   standaloneDir: string,
   overrides: Record<string, string>,
   workspaces: unknown,
+  allowBuilds: Record<string, boolean>,
 ) => {
   const lines = ['linkWorkspacePackages: true'];
   if (Array.isArray(workspaces) && workspaces.length > 0) {
@@ -432,6 +439,12 @@ const writePnpmWorkspaceFile = (
   lines.push('overrides:');
   for (const [key, value] of Object.entries(overrides)) {
     lines.push(`  ${JSON.stringify(key)}: ${JSON.stringify(value)}`);
+  }
+  if (Object.keys(allowBuilds).length) {
+    lines.push('allowBuilds:');
+    for (const [key, value] of Object.entries(allowBuilds)) {
+      lines.push(`  ${JSON.stringify(key)}: ${value}`);
+    }
   }
   writeFileSync(
     join(standaloneDir, 'pnpm-workspace.yaml'),
@@ -448,8 +461,10 @@ export const makeTempDir = (prefix: string): string => {
 
 export const prepareStandaloneSetup = (fixtureName: string) => {
   const wakuDir = fileURLToPath(new URL('../packages/waku', import.meta.url));
-  const { version } = createRequire(import.meta.url)(
-    join(wakuDir, 'package.json'),
+  const wakuRequire = createRequire(join(wakuDir, 'package.json'));
+  const { version } = wakuRequire('./package.json');
+  const flightPackage = wakuRequire.resolve(
+    'react-server-dom-parcel/package.json',
   );
   const fixtureDir = fileURLToPath(
     new URL('./fixtures/' + fixtureName, import.meta.url),
@@ -475,7 +490,7 @@ export const prepareStandaloneSetup = (fixtureName: string) => {
       standaloneDirMap.set(packageManager, standaloneDir);
       const copyLabel = `[e2e] copy fixture (${fixtureName})`;
       console.time(copyLabel);
-      const excludedDirNames = new Set(['node_modules', 'dist']);
+      const excludedDirNames = new Set(['node_modules', 'dist', '.cache']);
       cpSync(fixtureDir, standaloneDir, {
         filter: (src) =>
           relative(fixtureDir, src)
@@ -490,6 +505,15 @@ export const prepareStandaloneSetup = (fixtureName: string) => {
         cwd: wakuDir,
         timeout: EXEC_TIMEOUT_MS,
       });
+      // Standalone installs use the same patched Flight peer as workspace tests.
+      const { stdout } = await execAsync(
+        `npm pack --json --pack-destination ${standaloneDir}`,
+        {
+          cwd: dirname(flightPackage),
+          timeout: EXEC_TIMEOUT_MS,
+        },
+      );
+      const [{ filename }] = JSON.parse(stdout) as [{ filename: string }];
       console.timeEnd(packLabel);
       const wakuPackageTgz = join(standaloneDir, `waku-${version}.tgz`);
       const rootPkg = JSON.parse(
@@ -498,8 +522,10 @@ export const prepareStandaloneSetup = (fixtureName: string) => {
           'utf8',
         ),
       );
+      const workspaceSettings = await readPnpmWorkspaceSettings();
       const pnpmOverrides: Record<string, string> = {
-        ...(await readPnpmWorkspaceOverrides()),
+        ...workspaceSettings.overrides,
+        'react-server-dom-parcel': `file:${join(standaloneDir, filename)}`,
         waku: `file:${wakuPackageTgz}`,
       };
       for (const file of readdirSync(standaloneDir, {
@@ -528,6 +554,7 @@ export const prepareStandaloneSetup = (fixtureName: string) => {
                   standaloneDir,
                   pnpmOverrides,
                   pkg.workspaces,
+                  workspaceSettings.allowBuilds ?? {},
                 );
                 break;
               }

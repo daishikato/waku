@@ -31,6 +31,14 @@ export interface Config {
    * Defaults to "waku/adapters/node" or other platform-specific adapters based on environment variables.
    */
   unstable_adapter?: string;
+  /** Keep previous output when prerendering a subset of routes. */
+  unstable_preserveBuildOutput?: boolean;
+  /** Packages loaded by the Node runtime instead of bundled into the server. */
+  unstable_serverExternals?: string[];
+  /** Map Parcel package specifiers to entries resolved from the app. */
+  unstable_parcelPackageAliases?: Record<string, string>;
+  /** Enable Parcel scope hoisting for compatible app graphs. */
+  unstable_parcelScopeHoist?: boolean;
 }
 
 export function defineConfig(config: Config) {

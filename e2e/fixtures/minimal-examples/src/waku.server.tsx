@@ -138,6 +138,8 @@ export default adapter(
   },
   {
     middlewareFns: [contextStorage],
-    middlewareModules: import.meta.glob('./middleware/*.ts'),
+    middlewareModules: {
+      './middleware/noop.ts': () => import('./middleware/noop.js'),
+    },
   },
 );

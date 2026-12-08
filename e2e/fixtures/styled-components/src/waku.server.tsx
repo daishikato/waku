@@ -2,7 +2,10 @@ import { fsRouter } from 'waku';
 import adapter from 'waku/adapters/default';
 import { injectRenderHtml } from './server-html/ssr';
 
-const router = fsRouter(import.meta.glob('./pages/**/*.{tsx,ts}'));
+const router = fsRouter({
+  './pages/_layout.tsx': () => import('./pages/_layout.js'),
+  './pages/index.tsx': () => import('./pages/index.js'),
+});
 
 export default adapter({
   handleRequest(input, utils) {

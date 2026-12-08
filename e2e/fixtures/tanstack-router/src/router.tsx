@@ -39,18 +39,24 @@ const aboutRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([indexRoute, aboutRoute]);
-const router = createRouter({ routeTree });
+const createClientRouter = () => createRouter({ routeTree });
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createClientRouter>;
   }
 }
 
 export function ClientRouter() {
   return (
     <ClientOnly>
-      <RouterProvider router={router} />
+      <BrowserRouter />
     </ClientOnly>
   );
+}
+
+let router: ReturnType<typeof createClientRouter> | undefined;
+
+function BrowserRouter() {
+  return <RouterProvider router={(router ??= createClientRouter())} />;
 }

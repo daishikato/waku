@@ -24,7 +24,7 @@ const postBuild = async ({
     writeFileSync(
       path.join(functionsDir, 'serve.js'),
       `\
-const { INTERNAL_runFetch } = await import(${JSON.stringify(`../${distDir}/server/index.js`)});
+const { default: { INTERNAL_runFetch } } = await import(${JSON.stringify(`../${distDir}/server/index.js`)});
 
 export default async (request, context) =>
   INTERNAL_runFetch(process.env, request, { context });

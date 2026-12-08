@@ -6,7 +6,8 @@ export type BuildOptions = { distDir: string };
 const postBuild = async ({ distDir }: BuildOptions) => {
   const SERVE_JS = 'serve-aws-lambda.js';
   const serveCode = `
-import { INTERNAL_runFetch, unstable_serverEntry } from './server/index.js';
+import bundle from './server/index.js';
+const { INTERNAL_runFetch, unstable_serverEntry } = bundle;
 
 const handle = unstable_serverEntry.INTERNAL_handle;
 

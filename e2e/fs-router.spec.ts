@@ -25,8 +25,6 @@ const checkWithoutJs = async (
 };
 
 test.describe('fs-router', () => {
-  // eslint-disable-next-line playwright/no-skipped-test
-  test.skip(true, 'Parcel 2.16.4 fails to build this fixture in applyRuntimes');
   let port: number;
   let stopApp: () => Promise<void>;
 
@@ -59,7 +57,12 @@ test.describe('fs-router', () => {
     await expect(page.getByRole('heading', { name: 'Foo' })).toBeVisible();
   });
 
-  test('reloads on build id mismatch', async ({ page }) => {
+  test('reloads on build id mismatch', async ({ page, mode }) => {
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(
+      mode === 'DEV',
+      'Version-skew recovery requires production build IDs',
+    );
     let navigations = 0;
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) {
@@ -92,7 +95,13 @@ test.describe('fs-router', () => {
 
   test('reloads once when a lazy slice stays on another build', async ({
     page,
+    mode,
   }) => {
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(
+      mode === 'DEV',
+      'Version-skew recovery requires production build IDs',
+    );
     await page.goto(`http://localhost:${port}`);
     await waitForHydration(page);
     const html = await page.content();

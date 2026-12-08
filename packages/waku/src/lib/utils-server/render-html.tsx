@@ -1,4 +1,5 @@
 import { type ReactNode, use } from 'react';
+import { preinit } from 'react-dom';
 import type { ReactFormState } from 'react-dom/client';
 import { renderToReadableStream } from 'react-dom/server.edge';
 import { injectRSCPayload } from 'rsc-html-stream/server';
@@ -29,6 +30,7 @@ type RscHtmlPayload = ReactNode;
 export function createHtmlRenderer({
   createFromReadableStream,
   getBootstrapScriptContent,
+  getStylesheets,
   buildId,
   bundleConfig,
   htmlTransform,
@@ -37,11 +39,13 @@ export function createHtmlRenderer({
     stream: ReadableStream<Uint8Array>,
   ) => Promise<T>;
   getBootstrapScriptContent: () => string;
+  getStylesheets?: () => Promise<string[]>;
   buildId?: string | undefined;
   bundleConfig?: BundleConfig | undefined;
   htmlTransform?: (() => TransformStream<Uint8Array, Uint8Array>) | undefined;
 }): RenderHtmlStream {
   return async (rscStream, rscHtmlStream, options) => {
+    const stylesheets = (await getStylesheets?.()) ?? [];
     const [stream1, stream2] = rscStream.tee();
 
     let elementsPromise: Promise<RscElementsPayload>;
@@ -56,6 +60,9 @@ export function createHtmlRenderer({
       // its reserved keys and unstable_isImmutableElement reads no etags from it
       elementsPromise ??= createFromReadableStream<RscElementsPayload>(stream1);
       htmlPromise ??= createFromReadableStream<RscHtmlPayload>(rscHtmlStream);
+      for (const href of stylesheets) {
+        preinit(href, { as: 'style' });
+      }
       return (
         <INTERNAL_ServerRoot elementsPromise={elementsPromise}>
           {use(htmlPromise)}
@@ -88,6 +95,16 @@ export function createHtmlRenderer({
       // SSR empty html and go full CSR on browser, which can revive RSC errors.
       const ssrErrorRoot = (
         <html>
+          <head>
+            {stylesheets.map((href) => (
+              <link
+                rel="stylesheet"
+                href={href}
+                precedence="default"
+                key={href}
+              />
+            ))}
+          </head>
           <body></body>
         </html>
       );

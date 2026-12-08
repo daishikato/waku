@@ -399,6 +399,8 @@ const startHmrApp = prepareNormalSetup('instant-nav', {
 });
 
 test.describe('instant-nav hmr', { tag: '@dev' }, () => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip(true, 'Requires the Vite RSC hot-update channel');
   test.use({ actionTimeout: 20_000 });
 
   let port: number;

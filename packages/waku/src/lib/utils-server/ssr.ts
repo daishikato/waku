@@ -144,6 +144,7 @@ export async function createHtmlFallback(
   html: string,
   bootstrap: string,
   options?: {
+    stylesheets?: string[] | undefined;
     buildId?: string | undefined;
     bundleConfig?: BundleConfig | undefined;
     nonce?: string | undefined;
@@ -163,5 +164,14 @@ export async function createHtmlFallback(
     createElement('script', { nonce: options?.nonce }, script),
   );
   const scriptHtml = await new Response(stream).text();
+  if (options?.stylesheets?.length) {
+    const linkStream = await renderToReadableStream(
+      options.stylesheets.map((href) =>
+        createElement('link', { key: href, rel: 'stylesheet', href }),
+      ),
+    );
+    const links = await new Response(linkStream).text();
+    html = html.replace('</head>', () => links + '</head>');
+  }
   return html.replace('</body>', () => `${scriptHtml}</body>`);
 }

@@ -98,16 +98,22 @@ export function fsRouter(
           createInterceptor(interceptorMod.default);
           continue;
         }
-        const mod = (await modules[file]!()) as {
-          default: FunctionComponent<{ children: ReactNode }>;
-          getConfig?: () => Promise<{
-            render?: 'static' | 'dynamic';
-            unstable_noSsr?: boolean;
-            unstable_getEtag?: (props?: any) => Promise<string | undefined>;
-            unstable_searchCodec?: Parameters<CreatePage>[0]['unstable_searchCodec'];
-          }>;
-          GET?: (req: Request) => Promise<Response>;
-        };
+        const mod = (await modules[file]!()) as
+          | {
+              default: FunctionComponent<{ children: ReactNode }>;
+              getConfig?: () => Promise<{
+                render?: 'static' | 'dynamic';
+                unstable_noSsr?: boolean;
+                unstable_getEtag?: (props?: any) => Promise<string | undefined>;
+                unstable_searchCodec?: Parameters<CreatePage>[0]['unstable_searchCodec'];
+              }>;
+              GET?: (req: Request) => Promise<Response>;
+            }
+          | undefined;
+        if (!mod) {
+          // A managed build can serve this page entirely from its static output.
+          continue;
+        }
 
         const config = await mod.getConfig?.();
         const path =

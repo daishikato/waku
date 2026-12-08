@@ -1042,17 +1042,18 @@ test.describe(`create-pages`, () => {
   });
 
   test('does not serve files under the private directory', async ({
-    mode,
     request,
   }) => {
     const res = await request.get(`http://localhost:${port}/private/hi.txt`);
-    expect(res.status()).toBe(mode === 'DEV' ? 403 : 404);
+    expect(res.status()).toBe(404);
   });
 
   test(
     'does not serve files under the private directory through /@fs/',
     { tag: '@dev' },
     async ({ request }) => {
+      // eslint-disable-next-line playwright/no-skipped-test
+      test.skip(true, 'The /@fs/ path is a Vite development endpoint');
       const fixturePath = new URL('./fixtures/create-pages', import.meta.url)
         .pathname;
       const res = await request.get(

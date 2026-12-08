@@ -72,6 +72,10 @@ test.describe('Parcel production', () => {
         join(fixtureDir, 'package.json'),
         join(projectDir, 'package.json'),
       ),
+      copyFile(
+        join(fixtureDir, 'waku.config.js'),
+        join(projectDir, 'waku.config.js'),
+      ),
       symlink(
         join(fixtureDir, 'node_modules'),
         join(projectDir, 'node_modules'),

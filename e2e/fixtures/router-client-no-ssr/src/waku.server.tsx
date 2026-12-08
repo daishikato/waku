@@ -1,7 +1,9 @@
 import { fsRouter } from 'waku';
 import adapter from 'waku/adapters/default';
 
-const router = fsRouter(import.meta.glob('./pages/**/*.tsx'));
+const router = fsRouter({
+  './pages/index.tsx': () => import('./pages/index.js'),
+});
 
 export default adapter({
   handleRequest: async (input, utils) => {

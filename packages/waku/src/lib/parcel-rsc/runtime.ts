@@ -9,7 +9,13 @@ import {
   renderToReadableStream,
 } from 'react-server-dom-parcel/server.edge';
 import type { Config } from '../../config.js';
-import { BUILD_METADATA_FILE, DIST_PUBLIC, DIST_SERVER } from '../constants.js';
+import {
+  BUILD_METADATA_FILE,
+  BUILD_PRUNED_PAGES_FILE,
+  BUILD_STYLESHEETS_FILE,
+  DIST_PUBLIC,
+  DIST_SERVER,
+} from '../constants.js';
 import { setAllEnv } from '../env.js';
 import type {
   CreateServerEntryAdapter,
@@ -41,6 +47,31 @@ type Runtime = {
 };
 
 let runtime: Runtime | undefined;
+let prunedPages: Promise<Set<string>> | undefined;
+
+export function loadManagedPage<T>(path: string, load: () => Promise<T>) {
+  return async () => {
+    if (runtime?.isBuild && !globalThis.__WAKU_IS_BUILD__) {
+      prunedPages ??= readFile(
+        resolve(runtime.config.distDir, DIST_SERVER, BUILD_PRUNED_PAGES_FILE),
+        'utf8',
+      ).then((text) => new Set<string>(JSON.parse(text)));
+      if ((await prunedPages).has(path)) {
+        return undefined;
+      }
+    }
+    return load();
+  };
+}
+
+export function createStylesheetLoader(distDir: string) {
+  let stylesheets: Promise<string[]> | undefined;
+  return () =>
+    (stylesheets ??= readFile(
+      resolve(distDir, DIST_SERVER, BUILD_STYLESHEETS_FILE),
+      'utf8',
+    ).then(JSON.parse));
+}
 
 export function configureParcelRuntime(options: Runtime) {
   runtime = options;

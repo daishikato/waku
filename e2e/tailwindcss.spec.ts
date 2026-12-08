@@ -1,9 +1,6 @@
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
-// eslint-disable-next-line playwright/no-skipped-test
-test.skip(true, 'The fixture uses the Vite Tailwind CSS plugin');
-
 const startApp = prepareNormalSetup('tailwindcss');
 
 test.describe(`tailwindcss`, () => {
