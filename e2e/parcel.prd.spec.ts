@@ -13,9 +13,7 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
-const fixtureDir = fileURLToPath(
-  new URL('../experiments/parcel', import.meta.url),
-);
+const fixtureDir = fileURLToPath(new URL('./fixtures/parcel', import.meta.url));
 const bootstrapAsset = /\/assets\/client\/bootstrap\.[\w-]+\.js/g;
 const staleEntry = '/assets/client/bootstrap.stale-build.js';
 const lazyAsset = /\/assets\/client\/about\.[\w-]+\.js$/;
