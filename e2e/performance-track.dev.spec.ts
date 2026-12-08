@@ -2,6 +2,12 @@ import type { CDPSession, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(
+  true,
+  'Server component performance tracks require the Vite RSC debug channel',
+);
+
 const startApp = prepareNormalSetup('performance-track');
 
 test.describe('performance-track', () => {

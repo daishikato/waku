@@ -13,11 +13,13 @@ pnpm --filter waku-parcel-experiment build
 pnpm --filter waku-parcel-experiment start --port 3100
 ```
 
-Open `http://localhost:3100`. Stop the server before running the browser tests.
+Open `http://localhost:3100` to try the example.
+
+The root Playwright suite builds its own copy of the fixture for each
+production browser project.
 
 ```sh
-pnpm exec playwright test --config experiments/parcel/playwright.config.ts
-pnpm exec playwright test e2e/parcel-recovery.prd.spec.ts --workers=1
+pnpm exec playwright test e2e/parcel.prd.spec.ts
 ```
 
 ## Parcel integration

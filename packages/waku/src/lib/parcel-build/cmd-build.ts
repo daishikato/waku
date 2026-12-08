@@ -43,22 +43,24 @@ export async function buildParcelApp(
     .split(sep)
     .join('/');
 
-  // Parcel injects imports into app modules. Resolve those from Waku's
-  // dependencies so isolated package managers don't require duplicate entries.
+  // Keep Parcel's injected imports on the app's React Flight peer, including
+  // when a workspace links Waku from a package with its own dev dependencies.
+  const resolveFromApp = createRequire(pathToFileURL(resolve('package.json')));
   const runtimeImports = Object.fromEntries(
     [
-      '@parcel/runtime-rsc/rsc-helpers',
       'react-server-dom-parcel/client',
       'react-server-dom-parcel/client.browser',
       'react-server-dom-parcel/client.edge',
       'react-server-dom-parcel/server.edge',
     ].map((id) => [
       id,
-      require.resolve(
+      resolveFromApp.resolve(
         id === 'react-server-dom-parcel/client' ? id + '.browser' : id,
       ),
     ]),
   );
+  runtimeImports['@parcel/runtime-rsc/rsc-helpers'] =
+    require.resolve('@parcel/runtime-rsc/rsc-helpers');
   await writeFile(
     join(entryDir, 'resolver.cjs'),
     `const { Resolver } = require(${JSON.stringify(require.resolve('@parcel/plugin'))});
@@ -145,7 +147,6 @@ module.exports = new Resolver({
     );
   };
   let build = serverEntry.build;
-  const resolveFromApp = createRequire(pathToFileURL(resolve('package.json')));
   for (const moduleId of serverEntry.buildEnhancers ?? []) {
     const file = moduleId.startsWith('waku/')
       ? require.resolve(moduleId)

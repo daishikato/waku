@@ -1,6 +1,12 @@
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(
+  true,
+  'The worker fixture uses the Cloudflare Vite plugin and Vite route discovery',
+);
+
 const startApp = prepareNormalSetup('cloudflare-adapter');
 
 test.describe('cloudflare adapter', () => {

@@ -85,6 +85,7 @@ export const PRD_ONLY_SPECS = [
   'custom-user-adapter.prd.spec.ts',
   'fs-router-build-split.prd.spec.ts',
   'multi-platform.prd.spec.ts',
+  'parcel.prd.spec.ts',
   'partial-build.prd.spec.ts',
   'render-type.prd.spec.ts',
   'ssg-performance.prd.spec.ts',

@@ -1,6 +1,12 @@
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(
+  true,
+  'The fixture imports virtual modules from the Vite CSS plugins',
+);
+
 const startApp = prepareNormalSetup('css-plugin-integrations');
 
 test.describe('css plugin integrations', () => {

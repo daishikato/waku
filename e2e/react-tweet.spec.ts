@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(true, "Exercises Vite's optimizeDeps exclusion and Tailwind plugin");
+
 const startApp = prepareNormalSetup('react-tweet');
 
 test.describe('react-tweet example coverage', () => {

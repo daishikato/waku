@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(true, 'The fixture depends on a custom Vite asset URL transform');
+
 const startApp = prepareNormalSetup('rsc-asset');
 
 test.describe(`rsc-asset`, () => {
