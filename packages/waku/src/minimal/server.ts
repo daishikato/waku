@@ -9,6 +9,7 @@ export {
 export { createWeakPromise as unstable_createWeakPromise } from '../lib/utils-server/weak-promise.js';
 
 export type {
+  ElementCacheCodec as Unstable_ElementCacheCodec,
   Handlers as Unstable_Handlers,
   HandleRequest as Unstable_HandleRequest,
   HandleBuild as Unstable_HandleBuild,

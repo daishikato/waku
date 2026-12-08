@@ -13,7 +13,7 @@
     }
   },
   "scripts": {
-    "build": "parcel build --no-autoinstall --cache-dir .cache/parcel",
+    "build": "parcel build --no-autoinstall --no-cache --cache-dir .cache/parcel && NODE_ENV=production node dist/server.js --prerender",
     "start": "NODE_ENV=production node dist/server.js"
   },
   "dependencies": {

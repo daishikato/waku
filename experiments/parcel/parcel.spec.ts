@@ -1,6 +1,34 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-test('renders and hydrates Waku routes with Parcel', async ({
+test('serves static fsRouter output and restores the immutable cache', async ({
+  request,
+}, testInfo) => {
+  const prerendered = join(testInfo.config.rootDir, 'dist/prerender/public');
+  const html = await readFile(join(prerendered, 'index.html'), 'utf8');
+  const home = await request.get('/');
+  expect(home.ok()).toBe(true);
+  expect(await home.text()).toBe(html);
+
+  const renderId = html.match(/data-render-id="([^"]+)"/)?.[1];
+  expect(renderId).toBeTruthy();
+  // POST bypasses the static file server, so the router must restore the
+  // exact same page from the build metadata in this new process.
+  const restored = await request.post('/');
+  expect(restored.ok()).toBe(true);
+  expect(await restored.text()).toContain(`data-render-id="${renderId}"`);
+
+  const aboutPath = 'RSC/R/about.txt';
+  const payload = await request.get(`/${aboutPath}`);
+  expect(payload.ok()).toBe(true);
+  expect(payload.headers()['content-type']).toContain('text/x-component');
+  expect(await payload.body()).toEqual(
+    await readFile(join(prerendered, aboutPath)),
+  );
+});
+
+test('hydrates static routes and calls a cached bound server function', async ({
   browser,
   page,
 }) => {

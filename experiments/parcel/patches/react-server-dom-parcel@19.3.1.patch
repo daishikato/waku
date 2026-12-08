@@ -1,0 +1,104 @@
+diff --git a/cjs/react-server-dom-parcel-client.edge.development.js b/cjs/react-server-dom-parcel-client.edge.development.js
+index 50f5647c4a9b030915a0a744feb1a68e05156b49..60ed28717be361ff8069ad89028c25501c60992b 100644
+--- a/cjs/react-server-dom-parcel-client.edge.development.js
++++ b/cjs/react-server-dom-parcel-client.edge.development.js
+@@ -2429,6 +2429,8 @@
+       if ("then" === key) return null;
+       var id = metaData.id;
+       if ("string" !== typeof id) return null;
++      if (response._cachedReferences)
++        return response._cachedReferences.server(id, metaData.bound);
+       if (!response._serverReferenceConfig)
+         return createBoundServerReference(
+           metaData,
+@@ -3150,6 +3152,15 @@
+       } finally {
+         initializingHandler = prevHandler;
+       }
++      if (response._cachedReferences) {
++        resolveStream(
++          response,
++          id,
++          response._cachedReferences.client(clientReferenceMetadata),
++          null, streamState
++        );
++        return;
++      }
+       var clientReference = clientReferenceMetadata;
+       prepareDestinationWithChunks(
+         response._moduleLoading,
+@@ -4896,6 +4907,7 @@
+           options && null != options.startTime ? options.startTime : void 0,
+         debugEndTime =
+           options && null != options.endTime ? options.endTime : void 0;
++      var cachedReferences = options && options.unstable_cachedReferences;
+       options =
+         options && void 0 !== options.debugChannel
+           ? {
+@@ -4904,7 +4916,7 @@
+             }
+           : void 0;
+       checkEvalAvailabilityOnceDev();
+-      return new ResponseInstance(
++      var response = new ResponseInstance(
+         null,
+         null,
+         null,
+@@ -4919,7 +4931,9 @@
+         debugStartTime,
+         debugEndTime,
+         options
+-      )._weakResponse;
++      );
++      response._cachedReferences = cachedReferences;
++      return response._weakResponse;
+     }
+     function startReadingFromStream(
+       response$jscomp$0,
+diff --git a/cjs/react-server-dom-parcel-client.edge.production.js b/cjs/react-server-dom-parcel-client.edge.production.js
+index 1a6ba8a4d80a951699fb012832f5c69089a01d5c..5967d67f7be8a9a22cc2614af2648767aec9f68b 100644
+--- a/cjs/react-server-dom-parcel-client.edge.production.js
++++ b/cjs/react-server-dom-parcel-client.edge.production.js
+@@ -1164,6 +1164,8 @@ function loadServerReference(response, metaData, parentObject, key) {
+   if ("then" === key) return null;
+   var id = metaData.id;
+   if ("string" !== typeof id) return null;
++  if (response._cachedReferences)
++    return response._cachedReferences.server(id, metaData.bound);
+   if (!response._serverReferenceConfig)
+     return createBoundServerReference(
+       metaData,
+@@ -1571,6 +1573,15 @@ function resolveModule(response, id, model) {
+   } finally {
+     initializingHandler = prevHandler;
+   }
++  if (response._cachedReferences) {
++    resolveStream(
++      response,
++      id,
++      response._cachedReferences.client(clientReferenceMetadata),
++      null
++    );
++    return;
++  }
+   var clientReference = clientReferenceMetadata;
+   prepareDestinationWithChunks(
+     response._moduleLoading,
+@@ -2067,7 +2078,7 @@ function noServerCall() {
+   );
+ }
+ function createResponseFromOptions(options) {
+-  return new ResponseInstance(
++  var response = new ResponseInstance(
+     null,
+     null,
+     null,
+@@ -2081,6 +2092,8 @@ function createResponseFromOptions(options) {
+       ? options.unstable_allowPartialStream
+       : !1
+   );
++  response._cachedReferences = options && options.unstable_cachedReferences;
++  return response;
+ }
+ function startReadingFromStream(response, stream, onDone) {
+   function progress(_ref) {

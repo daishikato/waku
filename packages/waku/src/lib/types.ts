@@ -36,6 +36,12 @@ export type RenderHtmlFallback = (options?: {
   unstable_extraScriptContent?: string;
 }) => Promise<Response>;
 
+/** Round-trips an immutable element with its client and server references intact. */
+export type ElementCacheCodec = {
+  serialize: (element: unknown) => Promise<Uint8Array>;
+  deserialize: (bytes: Uint8Array) => Promise<unknown>;
+};
+
 export type EmitFile = (
   filePath: string,
   body: ReadableStream,
@@ -70,6 +76,7 @@ export type HandleRequest = (
     renderHtml: RenderHtml;
     renderHtmlFallback: RenderHtmlFallback;
     loadBuildMetadata: (key: string) => Promise<string | undefined>;
+    unstable_elementCacheCodec?: ElementCacheCodec;
   },
 ) => Promise<ReadableStream | Response | null | undefined>;
 
@@ -88,6 +95,7 @@ export type HandleBuild = (utils: {
     options?: Parameters<RenderHtmlFallback>[0],
   ) => Promise<void>;
   unstable_registerPrunableFile: (srcPath: string) => void;
+  unstable_elementCacheCodec?: ElementCacheCodec;
 }) => Promise<void>;
 
 /** Runtime and build handlers passed to a Waku adapter. */

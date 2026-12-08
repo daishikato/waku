@@ -1,5 +1,5 @@
 'use server';
 
-export async function increment(count) {
-  return count + 1;
+export async function increment(step, count) {
+  return count + step;
 }

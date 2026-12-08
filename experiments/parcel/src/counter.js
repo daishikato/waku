@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { increment } from './actions.js';
 
-export function Counter() {
+export function Counter({ increment }) {
   const [count, setCount] = useState(0);
   return (
     <button
