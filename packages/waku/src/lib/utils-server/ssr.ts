@@ -15,7 +15,7 @@ const createInitialRscEntryCode = (debugId: string | undefined) =>
         d.forEach(f);
         d.length = 0;
         d.push = f;
-        const close = ${import.meta.env.DEV ? '() => setTimeout(() => c.close(), 5000)' : '() => c.close()'};
+        const close = ${import.meta.env?.DEV ? '() => setTimeout(() => c.close(), 5000)' : '() => c.close()'};
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', close);
         } else {

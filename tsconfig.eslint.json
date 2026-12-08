@@ -9,6 +9,7 @@
     "packages/",
     "templates/",
     "e2e/",
+    "experiments/parcel/",
     "playwright.config.ts"
   ],
   "exclude": ["**/node_modules", "**/dist"]

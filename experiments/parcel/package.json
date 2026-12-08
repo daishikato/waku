@@ -1,0 +1,32 @@
+{
+  "name": "waku-parcel-experiment",
+  "private": true,
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "targets": {
+    "server": {
+      "context": "react-server",
+      "includeNodeModules": true,
+      "publicUrl": "/assets/",
+      "source": "src/server.js"
+    }
+  },
+  "scripts": {
+    "build": "parcel build --no-autoinstall --cache-dir .cache/parcel",
+    "start": "NODE_ENV=production node dist/server.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.17",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "react-server-dom-parcel": "~19.3.1",
+    "waku": "workspace:*"
+  },
+  "devDependencies": {
+    "@parcel/runtime-rsc": "2.16.4",
+    "parcel": "2.16.4"
+  },
+  "server": "dist/server.js"
+}
