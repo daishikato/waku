@@ -18,7 +18,7 @@ type Elements = Readonly<Record<string | symbol, unknown>>;
 const mocks = vi.hoisted(() => ({
   initial: {} as Elements,
 }));
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: (response: Promise<Response>) =>
       response.then(() => mocks.initial),

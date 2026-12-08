@@ -247,7 +247,7 @@ vi.mock('react-dom', async () => {
   };
 });
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: vi.fn(async (responsePromise: Promise<Response>) => {
       await responsePromise;

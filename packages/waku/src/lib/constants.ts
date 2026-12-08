@@ -10,4 +10,4 @@ export const SRC_MIDDLEWARE = 'middleware'; // only for managed mode
 // We may change this in the future
 export const DIST_PUBLIC = 'public';
 export const DIST_SERVER = 'server';
-export const BUILD_METADATA_FILE = '__waku_build_metadata.js';
+export const BUILD_METADATA_FILE = '__waku_build_metadata.json';

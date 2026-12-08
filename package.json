@@ -38,9 +38,6 @@
       }
     ]
   },
-  "alias": {
-    "react-server-dom-webpack/client": "react-server-dom-parcel/client"
-  },
   "devDependencies": {
     "@actions/core": "^3.0.1",
     "@eslint/js": "9.39.4",
@@ -59,7 +56,6 @@
     "pkg-pr-new": "0.0.95",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "react-server-dom-parcel": "~19.3.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "waku": "workspace:*"

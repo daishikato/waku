@@ -7,7 +7,7 @@ const encoder = new TextEncoder();
 // counters only move when something actually pulls the module in.
 const evaluated = vi.hoisted(() => ({ client: 0, server: 0 }));
 
-vi.mock('@vitejs/plugin-rsc/react/rsc/client', () => {
+vi.mock('react-server-dom-parcel/client.edge', () => {
   evaluated.client += 1;
   return {
     createFromReadableStream: vi.fn(
@@ -19,7 +19,7 @@ vi.mock('@vitejs/plugin-rsc/react/rsc/client', () => {
   };
 });
 
-vi.mock('react-server-dom-webpack/server.edge', () => {
+vi.mock('react-server-dom-parcel/server.edge', () => {
   evaluated.server += 1;
   return {
     renderToReadableStream: vi.fn(
@@ -39,11 +39,12 @@ vi.mock('react-server-dom-webpack/server.edge', () => {
 test('the RSC client runtime is evaluated only when deserializing', async () => {
   const { deserializeRsc, serializeRsc } = await import('../src/server.js');
 
-  // Importing `waku/server` pulls the server runtime but not the client one.
-  expect(evaluated.server).toBe(1);
+  // Importing `waku/server` loads neither renderer.
+  expect(evaluated.server).toBe(0);
   expect(evaluated.client).toBe(0);
 
   const bytes = await serializeRsc('cached element');
+  expect(evaluated.server).toBe(1);
   expect(evaluated.client).toBe(0);
 
   // Deserializing loads it on demand, and still works.

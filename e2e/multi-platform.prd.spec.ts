@@ -10,11 +10,11 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { expect } from '@playwright/test';
-import { getManagedServerEntry } from '../packages/waku/dist/lib/utils-build/managed.js';
+import { getManagedServerEntry } from '../packages/waku/dist/lib/parcel-build/app-entries.js';
 import { makeTempDir, test } from './utils.js';
 
 const execAsync = promisify(exec);
@@ -136,10 +136,16 @@ const linkNodeModules = (srcDir: string, destDir: string) => {
   }
 };
 
-const ensureServerEntryWithAdapter = (file: string, adapter: string) => {
-  const content = existsSync(file)
-    ? readFileSync(file, 'utf-8')
-    : getManagedServerEntry('src');
+const ensureServerEntryWithAdapter = async (file: string, adapter: string) => {
+  if (!existsSync(file)) {
+    const src = dirname(file);
+    writeFileSync(
+      file,
+      await getManagedServerEntry(src, src, `waku/adapters/${adapter}`),
+    );
+    return;
+  }
+  const content = readFileSync(file, 'utf-8');
   const replaced = content.replace(
     /import adapter from 'waku\/adapters\/default';/,
     `import adapter from 'waku/adapters/${adapter}';`,
@@ -169,7 +175,7 @@ test.describe(`multi platform builds`, () => {
             filter: (src) => !src.startsWith(cwdNodeModules),
           });
           linkNodeModules(cwdNodeModules, join(temp, 'node_modules'));
-          ensureServerEntryWithAdapter(serverEntryFile, adapter);
+          await ensureServerEntryWithAdapter(serverEntryFile, adapter);
           for (const name of clearDirOrFile) {
             rmSync(join(temp, name), { recursive: true, force: true });
           }

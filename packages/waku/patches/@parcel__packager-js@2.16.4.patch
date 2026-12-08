@@ -1,0 +1,32 @@
+diff --git a/lib/helpers.js b/lib/helpers.js
+index d06ceedd35c63d04284102b933859da0bb67756a..22117bdb2b74db879b842052b32b43982dbfe6d6 100644
+--- a/lib/helpers.js
++++ b/lib/helpers.js
+@@ -181,7 +181,10 @@ const $parcel$import = (env, bundle, usedHelpers) => {
+   return `
+ function $parcel$import(url) {
+   url = ${importMap}[url] || url;
+-  return import(${distDir} + url);
++  return import(${distDir} + url)${env.isBrowser() ? `.catch(error => {
++    globalThis.__WAKU_ON_CHUNK_LOAD_ERROR__?.();
++    throw error;
++  })` : ''};
+ }
+ `;
+ };
+diff --git a/src/helpers.js b/src/helpers.js
+index f7aaf6b9024098397a6bc86324ea728dd2982a28..947712d3ce3a70ff13423e9382c854d6cd6e62a9 100644
+--- a/src/helpers.js
++++ b/src/helpers.js
+@@ -220,7 +220,10 @@ const $parcel$import = (
+   return `
+ function $parcel$import(url) {
+   url = ${importMap}[url] || url;
+-  return import(${distDir} + url);
++  return import(${distDir} + url)${env.isBrowser() ? `.catch(error => {
++    globalThis.__WAKU_ON_CHUNK_LOAD_ERROR__?.();
++    throw error;
++  })` : ''};
+ }
+ `;
+ };

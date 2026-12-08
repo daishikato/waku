@@ -11,9 +11,15 @@ import {
   useState,
 } from 'react';
 import type { ReactNode } from 'react';
-import RSDWClient from 'react-server-dom-webpack/client';
+import RSDWClient from 'react-server-dom-parcel/client';
+import { DEV_BUILD_ID } from '../lib/constants.js';
 import { consumeInitialRscEntry } from '../lib/utils-client/initial-rsc.js';
-import { setupDebugChannel } from '../lib/utils-client/react-debug-channel.js';
+import {
+  getBasePath,
+  getBuildId,
+  getRscBase,
+  isDevelopmentBuild,
+} from '../lib/utils-isomorphic/bundle-config.js';
 import {
   ETAGS_HEADER,
   serializeClientEtags,
@@ -60,10 +66,6 @@ const { createFromFetch, encodeReply, createTemporaryReferenceSet } =
 
 const META_GENERATOR = <meta name="generator" content="Waku" />;
 
-const BASE_RSC_PATH = `${import.meta.env?.WAKU_CONFIG_BASE_PATH ?? '/'}${
-  import.meta.env?.WAKU_CONFIG_RSC_BASE ?? 'RSC'
-}/`;
-
 const checkStatus = async (
   responsePromise: Promise<Response>,
 ): Promise<Response> => {
@@ -100,7 +102,7 @@ const requestRsc = (
   signal: AbortSignal | undefined,
   etags?: Etags,
 ): Promise<Response> => {
-  const url = BASE_RSC_PATH + encodeRscPath(rscPath);
+  const url = `${getBasePath()}${getRscBase()}/${encodeRscPath(rscPath)}`;
   const init: RequestInit = {
     headers: {
       [ETAGS_HEADER]: serializeClientEtags(etags ?? {}),
@@ -123,14 +125,11 @@ const requestRsc = (
 const decodeRsc = (
   responsePromise: Promise<Response>,
   temporaryReferences: ReturnType<typeof createTemporaryReferenceSet>,
-  debugChannel:
-    ReturnType<typeof setupDebugChannel>['debugChannel'] | undefined,
 ): Promise<Elements> =>
   Promise.resolve(
     createFromFetch<Elements>(checkStatus(responsePromise), {
       callServer: (serverFunctionId: string, args: unknown[]) =>
         callServerRsc(serverFunctionId, args),
-      debugChannel,
       temporaryReferences,
     }),
   );
@@ -154,8 +153,7 @@ export function shouldReloadForBuildIdMismatch(
   if (!(error instanceof Error && error.cause === buildIdMismatch)) {
     return false;
   }
-  const key =
-    'waku:build-id-mismatch-reload:' + (import.meta.env?.WAKU_BUILD_ID ?? '');
+  const key = 'waku:build-id-mismatch-reload:' + (getBuildId() ?? '');
   try {
     const reloaded = sessionStorage.getItem(key) !== null;
     sessionStorage.setItem(key, '');
@@ -172,8 +170,8 @@ const createBuildIdMismatch = () =>
 export const createBuildIdMismatchForTest = createBuildIdMismatch;
 
 const checkBuildId = (data: Elements): Elements => {
-  const buildId = import.meta.env?.WAKU_BUILD_ID;
-  if (buildId && data._buildId !== buildId) {
+  const buildId = getBuildId();
+  if (buildId && buildId !== DEV_BUILD_ID && data._buildId !== buildId) {
     throw createBuildIdMismatch();
   }
   return data;
@@ -201,27 +199,20 @@ const fetchRscElements = (
     { type, fetch: transport, signal },
   ) => {
     const initial = options.initial;
-    const debug =
-      import.meta.hot && type !== 'call'
-        ? setupDebugChannel(transport, !!initial, initial?.debugId)
-        : undefined;
-    const fetchFn = debug?.fetchFn || transport;
     const temporaryReferences = createTemporaryReferenceSet();
     const responsePromise = initial
       ? initial.response
       : requestRsc(
-          fetchFn,
+          transport,
           path,
           params,
           temporaryReferences,
           signal,
           options.etags,
         );
-    const elements = decodeRsc(
-      responsePromise,
-      temporaryReferences,
-      debug?.debugChannel,
-    ).then(checkBuildId);
+    const elements = decodeRsc(responsePromise, temporaryReferences).then(
+      checkBuildId,
+    );
     return elements.then((data) =>
       type === 'call'
         ? { elements: adoptElements(data), value: data._value }
@@ -373,7 +364,7 @@ export function useRegisterRscReloadListener() {
   const store = useRootStore();
   return useCallback<RegisterRscReloadListener>(
     (listener, options) =>
-      import.meta.hot && store !== null
+      isDevelopmentBuild() && store !== null
         ? registerRootRscReloadListener(store, listener, options)
         : noop,
     [store],
@@ -431,7 +422,7 @@ export function Root({
   useLayoutEffect(() => {
     releaseInitialRscEntry(...initialInput, initialElements);
     const unregisterStore = registerRootStore(store);
-    const unregisterReload = import.meta.hot
+    const unregisterReload = isDevelopmentBuild()
       ? registerRootReload(store, () => {
           const data = store.fetchRsc(...initialInput);
           store.setElements((prev) =>
@@ -534,3 +525,5 @@ export function INTERNAL_ServerRoot({
     </RootStoreContext>
   );
 }
+
+export { getBasePath, isDevelopmentBuild };

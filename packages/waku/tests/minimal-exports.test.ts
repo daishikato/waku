@@ -20,7 +20,7 @@ import type {
   Unstable_RenderRsc as RenderRsc,
 } from '../src/minimal/server.js';
 
-vi.mock('react-server-dom-webpack/client', () => ({ default: {} }));
+vi.mock('react-server-dom-parcel/client', () => ({ default: {} }));
 
 const require = createRequire(import.meta.url);
 
@@ -31,6 +31,8 @@ const clientExports = [
   'unstable_combineElements',
   'unstable_hasRenderCancellationDigest',
   'unstable_formatRscUrl',
+  'unstable_getBasePath',
+  'unstable_isDevelopmentBuild',
   'unstable_isImmutableElement',
   'unstable_shouldReloadForBuildIdMismatch',
   'useElementsPromise_UNSTABLE',
@@ -45,6 +47,7 @@ const serverExports = [
   'unstable_cancelRenderStream',
   'unstable_createWeakPromise',
   'unstable_formatRscUrl',
+  'unstable_getBasePath',
   'unstable_hasRenderCancellationDigest',
   'unstable_isRenderCancellation',
   'unstable_parseRequest',

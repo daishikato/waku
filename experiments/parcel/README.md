@@ -1,30 +1,28 @@
 # Waku on Parcel
 
-This production-build experiment serves two default static `fsRouter` routes on Node. Parcel creates the React Server Component, SSR, and browser graphs. Waku prerenders the HTML and Flight payloads, caches immutable elements, and handles requests that need the router at runtime.
+This Node fixture uses the regular Waku CLI to build and serve default static fsRouter routes. Waku discovers the page modules, prerenders HTML and Flight files to `dist/public`, and stores the immutable element cache in `dist/server/__waku_build_metadata.json`. The home route has a hydrated counter that calls a bound server function. The About route loads its own client chunk.
 
-## Run the experiment
+## Run
 
-Run these commands from the repository root using the Node and pnpm versions in the repository manifests.
+From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm --filter waku compile
 pnpm --filter waku-parcel-experiment build
-pnpm --filter waku-parcel-experiment start
+pnpm --filter waku-parcel-experiment start --port 3100
 ```
 
-Open `http://localhost:3000`. The build writes HTML and Flight files to `experiments/parcel/dist/prerender/public` and stores Waku's cache metadata alongside that directory. After hydration, the counter calls a bound server function, and the About link navigates with a Waku Flight request.
-
-Run the browser checks after building.
+Open `http://localhost:3100`. Stop the server before running the browser tests.
 
 ```sh
-pnpm exec playwright install chromium firefox webkit
 pnpm exec playwright test --config experiments/parcel/playwright.config.ts
+pnpm exec playwright test e2e/parcel-recovery.prd.spec.ts --workers=1
 ```
 
-## Bundler boundary
+## Parcel integration
 
-- The server target uses Parcel's `react-server` context. The SSR entry uses `env: 'react-client'`, so the HTML renderer and client components use the default React condition. Parcel's `use server-entry` and `use client-entry` directives supply the browser bootstrap script and its asset URLs.
-- The workspace's Parcel alias maps Waku's `react-server-dom-webpack/client` import to `react-server-dom-parcel/client`. The browser entry registers Waku's server-function callback with Parcel's Flight client.
-- The adapter supplies the same immutable element codec at build time and at request time. A patch to `react-server-dom-parcel@19.3.1` lets cache reads restore client references and bound server references for another Flight render. The default Waku codec still uses Vite.
-- This fixture supplies the `fsRouter` module map explicitly. Automatic file discovery, server-bundle pruning, HMR, and deployment adapters are outside the experiment.
+- Waku's Parcel build uses separate React server, SSR, and browser graphs. The implementation lives under `packages/waku/src/lib/parcel-*`.
+- The workspace patches `react-server-dom-parcel` so the immutable cache can restore client references and bound server references for another Flight render.
+- The workspace patches Parcel's browser import helper so a failed lazy chunk reaches the same Waku recovery handler as a failed bootstrap import. Recovery allows one reload per build in the current browser session and suppresses it during page unload.
+- This branch exercises the Node production path. Development performs an initial build and serves the result. Hot updates and deployment-adapter parity are still open.

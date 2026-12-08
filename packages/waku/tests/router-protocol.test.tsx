@@ -43,7 +43,7 @@ import {
   requestRefresh,
 } from '../src/router/server.js';
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: async (response: Promise<Response>) =>
       (await response).json(),

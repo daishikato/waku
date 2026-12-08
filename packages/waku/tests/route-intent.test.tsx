@@ -56,7 +56,7 @@ const mocks = vi.hoisted(() => ({
   queue: [] as Array<Elements | Promise<Elements>>,
 }));
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: (response: Promise<Response>) => {
       const elements = mocks.queue.shift();

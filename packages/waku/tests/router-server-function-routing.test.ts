@@ -12,7 +12,7 @@ import {
   getRouteSlotId,
 } from '../src/router/isomorphic-utils/router-protocol.js';
 
-vi.mock('react-server-dom-webpack/client', () => ({ default: {} }));
+vi.mock('react-server-dom-parcel/client', () => ({ default: {} }));
 
 const createConnection = (path: string) => ({
   cache: getRouterCacheForTest(async () => ({})),

@@ -1,11 +1,11 @@
 declare global {
+  var __WAKU_BUNDLE_CONFIG__:
+    import('./utils-isomorphic/bundle-config.js').BundleConfig | undefined;
   var __WAKU_RSC_RELOAD_LISTENERS__: (() => void)[] | undefined;
   var __WAKU_REFETCH_RSC__: (() => void) | undefined;
   var __WAKU_SERVER_ENV__: Readonly<Record<string, string>> | undefined;
   var __WAKU_INITIAL_RSC__:
     import('./utils-client/initial-rsc.js').InitialRscEntry | undefined;
-  var __WAKU_DEBUG_CHANNEL_REGISTRY__:
-    import('./vite-plugins/rsc-devtools.js').DebugChannelRegistry | undefined;
   var __WAKU_ROUTER_PREFETCH__:
     ((path: string, callback: (id: string) => void) => void) | undefined;
   var __WAKU_DENO_ADAPTER_HONO__:

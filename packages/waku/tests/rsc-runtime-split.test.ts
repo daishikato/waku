@@ -6,29 +6,20 @@ import { describe, expect, test } from 'vitest';
 // Modules that evaluate the RSC *client* protocol. Anything an rsc-environment
 // entry reaches through a chain of static imports is paying for the client
 // runtime at startup, which is what this guard exists to prevent.
-const CLIENT_RUNTIME_SPECIFIERS = [
-  'react-server-dom-webpack/client.edge',
-  '@vitejs/plugin-rsc/rsc/client',
-  '@vitejs/plugin-rsc/react/rsc/client',
-  // The combined entries re-export the client half, so importing one of them is
-  // equivalent to importing the client runtime directly.
-  '@vitejs/plugin-rsc/rsc',
-  '@vitejs/plugin-rsc/react/rsc',
-];
+const CLIENT_RUNTIME_SPECIFIERS = ['react-server-dom-parcel/client.edge'];
 
 // Every module a Waku app can load in the rsc environment. None of them may
-// reach the client runtime through static imports. `lib/vite-rsc/handler.ts` is
+// reach the client runtime through static imports. `lib/parcel-rsc/runtime.ts` is
 // listed explicitly even though `adapter-builders.ts` re-exports it: it is the
 // module this guard exists for, so its coverage should not depend on another
 // entry happening to import it.
 const RSC_ENTRIES = [
-  'lib/vite-rsc/handler.ts',
+  'lib/parcel-rsc/runtime.ts',
   'adapter-builders.ts',
   'main.react-server.ts',
   'server.ts',
   'minimal/server.ts',
   'router/server.ts',
-  'lib/vite-entries/entry.server.tsx',
 ];
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
@@ -142,7 +133,7 @@ describe('rsc environment does not statically load the RSC client runtime', () =
     expect(router.modules).toContain('server.ts');
 
     expect(walkStaticGraph('adapter-builders.ts').modules).toContain(
-      'lib/vite-rsc/handler.ts',
+      'lib/parcel-rsc/runtime.ts',
     );
   });
 
@@ -158,9 +149,12 @@ describe('rsc environment does not statically load the RSC client runtime', () =
   test('a static client runtime import would be detected', () => {
     // Guards the matcher itself: `server.ts` defers the decoder, so turning that
     // dynamic import back into a static one must fail the assertions above.
-    const source = fs.readFileSync(path.join(SRC, 'server.ts'), 'utf8');
+    const source = fs.readFileSync(
+      path.join(SRC, 'lib/parcel-rsc/element-cache-codec.ts'),
+      'utf8',
+    );
     expect(source).toContain('await import(');
-    expect(source).toContain('@vitejs/plugin-rsc/react/rsc/client');
+    expect(source).toContain('react-server-dom-parcel/client.edge');
     expect([...walkStaticGraph('server.ts').clientRuntimeImporters]).toEqual(
       [],
     );

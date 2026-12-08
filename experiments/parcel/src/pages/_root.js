@@ -1,7 +1,3 @@
-'use server-entry';
-
-import '../browser.js';
-
 export default function Root({ children }) {
   return (
     <html lang="en">

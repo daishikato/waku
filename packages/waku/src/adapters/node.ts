@@ -37,6 +37,11 @@ export default createServerEntryAdapter(
         serveStatic({
           root: path.join(config.distDir, DIST_PUBLIC),
           rewriteRequestPath: (path) => path.slice(config.basePath.length - 1),
+          onFound: (_path, c) => {
+            if (c.req.path.startsWith(`${config.basePath}${config.rscBase}/`)) {
+              c.header('content-type', 'text/x-component');
+            }
+          },
         }),
       );
     }

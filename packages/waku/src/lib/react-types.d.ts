@@ -103,3 +103,69 @@ declare module 'react-server-dom-webpack/client.edge' {
     options?: Options,
   ): Promise<T>;
 }
+
+declare module 'react-server-dom-parcel/client' {
+  export * from 'react-server-dom-webpack/client';
+}
+
+declare module 'react-server-dom-parcel/client.browser' {
+  export * from 'react-server-dom-parcel/client';
+  export function setServerCallback(
+    callback: (id: string, args: unknown[]) => Promise<unknown>,
+  ): void;
+}
+
+declare module 'react-server-dom-parcel/client.edge' {
+  export function createFromReadableStream<T>(
+    stream: ReadableStream<Uint8Array>,
+    options?: {
+      unstable_cachedReferences?: {
+        client(
+          metadata: [
+            id: string,
+            exportName: string,
+            bundles: string[],
+            importMap?: Record<string, string>,
+          ],
+        ): object;
+        server(
+          id: string,
+          bound: PromiseLike<unknown[]> | null,
+        ): (...args: never[]) => never;
+      };
+    },
+  ): Promise<T>;
+}
+
+declare module 'react-server-dom-parcel/server.edge' {
+  export type TemporaryReferenceSet = WeakMap<object, string>;
+  export function renderToReadableStream(
+    model: unknown,
+    options?: {
+      temporaryReferences?: TemporaryReferenceSet;
+      onError?: (error: unknown) => string | undefined | void;
+    },
+  ): ReadableStream;
+  export function createTemporaryReferenceSet(): TemporaryReferenceSet;
+  export function decodeReply(
+    body: string | FormData,
+    options?: object,
+  ): Promise<unknown>;
+  export function decodeAction(
+    body: FormData,
+  ): Promise<() => Promise<void>> | null;
+  export function decodeFormState(
+    result: unknown,
+    body: FormData,
+  ): Promise<import('react-dom/client').ReactFormState | null>;
+  export function loadServerAction(id: string): Promise<unknown>;
+  export function createClientReference(
+    id: string,
+    exportName: string,
+    bundles: string[],
+    importMap?: Record<string, string>,
+  ): object;
+  export function registerServerReference<
+    T extends (...args: never[]) => unknown,
+  >(reference: T, id: string, exportName: string): T;
+}

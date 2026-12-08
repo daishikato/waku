@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Config } from '../config.js';
+import type { PreviewServer } from './utils-build/preview.js';
 import type { Etags } from './utils-isomorphic/etags.js';
-import type { PreviewServer } from './vite-rsc/preview.js';
 
 type Elements = Record<string, unknown>;
 
@@ -137,7 +137,7 @@ export type CreateServerEntryAdapter = <Options>(
       processRequest: ProcessRequest;
       processBuild: ProcessBuild;
       unstable_setAllEnv: (newEnv: Readonly<Record<string, unknown>>) => void;
-      config: Omit<Required<Config>, 'vite'>;
+      config: Required<Config>;
       isBuild: boolean;
     },
     options?: Options,

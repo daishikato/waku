@@ -25,7 +25,7 @@ const testHoisted = vi.hoisted(() => ({
   elements: {} as Record<string, unknown>,
 }));
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: vi.fn(async (responsePromise: Promise<Response>) => {
       await responsePromise;

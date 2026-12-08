@@ -2,6 +2,7 @@
   "compilerOptions": {
     "strict": true,
     "target": "esnext",
+    "types": ["node"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "moduleDetection": "force",

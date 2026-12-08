@@ -4,6 +4,7 @@ import { renderToReadableStream } from 'react-dom/server.edge';
 import { injectRSCPayload } from 'rsc-html-stream/server';
 // SSR must share Minimal's slot context.
 import { INTERNAL_ServerRoot } from '../../minimal/client-runtime.js';
+import type { BundleConfig } from '../utils-isomorphic/bundle-config.js';
 import { hasRenderCancellationDigest } from '../utils-isomorphic/render-cancellation.js';
 import { batchReadableStream } from '../utils-isomorphic/stream.js';
 import { getBootstrapPreamble } from './ssr.js';
@@ -28,12 +29,16 @@ type RscHtmlPayload = ReactNode;
 export function createHtmlRenderer({
   createFromReadableStream,
   getBootstrapScriptContent,
+  buildId,
+  bundleConfig,
   htmlTransform,
 }: {
   createFromReadableStream: <T>(
     stream: ReadableStream<Uint8Array>,
   ) => Promise<T>;
   getBootstrapScriptContent: () => string;
+  buildId?: string | undefined;
+  bundleConfig?: BundleConfig | undefined;
   htmlTransform?: (() => TransformStream<Uint8Array, Uint8Array>) | undefined;
 }): RenderHtmlStream {
   return async (rscStream, rscHtmlStream, options) => {
@@ -66,6 +71,8 @@ export function createHtmlRenderer({
       htmlStream = await renderToReadableStream(<SsrRoot />, {
         bootstrapScriptContent:
           getBootstrapPreamble({
+            buildId,
+            bundleConfig,
             hydrate: true,
             initialRsc: true,
             debugId: options.debugId,
@@ -87,6 +94,8 @@ export function createHtmlRenderer({
       htmlStream = await renderToReadableStream(ssrErrorRoot, {
         bootstrapScriptContent:
           getBootstrapPreamble({
+            buildId,
+            bundleConfig,
             hydrate: false,
             initialRsc: true,
             debugId: options.debugId,

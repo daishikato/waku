@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 test('serves static fsRouter output and restores the immutable cache', async ({
   request,
 }, testInfo) => {
-  const prerendered = join(testInfo.config.rootDir, 'dist/prerender/public');
+  const prerendered = join(testInfo.config.rootDir, 'dist/public');
   const html = await readFile(join(prerendered, 'index.html'), 'utf8');
   const home = await request.get('/');
   expect(home.ok()).toBe(true);

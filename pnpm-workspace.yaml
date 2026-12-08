@@ -26,4 +26,5 @@ allowBuilds:
   unrs-resolver: false
   workerd: false
 patchedDependencies:
-  react-server-dom-parcel@19.3.1: experiments/parcel/patches/react-server-dom-parcel@19.3.1.patch
+  '@parcel/packager-js@2.16.4': packages/waku/patches/@parcel__packager-js@2.16.4.patch
+  react-server-dom-parcel@19.3.1: packages/waku/patches/react-server-dom-parcel@19.3.1.patch

@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import { renderToReadableStream } from 'react-dom/server.edge';
 import { DEV_BUILD_ID } from '../constants.js';
+import type { BundleConfig } from '../utils-isomorphic/bundle-config.js';
 
 // DEV: hold the stream ~5s so React's late debug-channel chunks settle before close. https://github.com/wakujs/waku/pull/2154
 const createInitialRscEntryCode = (debugId: string | undefined) =>
@@ -31,8 +32,7 @@ const createInitialRscEntryCode = (debugId: string | undefined) =>
     .map((line) => line.trim())
     .join('');
 
-const getRecoveryBuildId = (): string | undefined => {
-  const buildId = import.meta.env?.WAKU_BUILD_ID;
+const getRecoveryBuildId = (buildId?: string): string | undefined => {
   if (!buildId || buildId === DEV_BUILD_ID) {
     return undefined;
   }
@@ -45,8 +45,8 @@ const getRecoveryBuildId = (): string | undefined => {
 // cannot loop forever.
 const LEAVING_WINDOW_MS = 5000;
 
-const getVersionSkewRecoveryCode = (): string => {
-  const buildId = getRecoveryBuildId();
+const getVersionSkewRecoveryCode = (id?: string): string => {
+  const buildId = getRecoveryBuildId(id);
   if (!buildId) {
     return '';
   }
@@ -66,7 +66,7 @@ const getVersionSkewRecoveryCode = (): string => {
           leavingUntil = 0;
         }
       });
-      window.addEventListener('vite:preloadError', function (e) {
+      window.addEventListener('waku:chunk-load-error', function (e) {
         if (Date.now() < leavingUntil) {
           return;
         }
@@ -91,34 +91,38 @@ const getVersionSkewRecoveryCode = (): string => {
           reload();
         }
       });
+      globalThis.__WAKU_ON_CHUNK_LOAD_ERROR__ = function () {
+        window.dispatchEvent(new Event('waku:chunk-load-error', { cancelable: true }));
+      };
     }
   `;
 };
 
-// Bare import() does not fire vite:preloadError; mirror __vitePreload so the
-// recovery listener above runs. https://github.com/wakujs/waku/issues/2238
-export function createBootstrapScriptContent(entryUrl: string): string {
-  const entryImport = `import(${JSON.stringify(entryUrl)})`;
-  if (!getRecoveryBuildId()) {
-    return `${entryImport};`;
+// Parcel supplies an expression that loads the initial browser bundles and entry.
+export function createBootstrapScriptContent(
+  bootstrap: string,
+  buildId?: string,
+): string {
+  if (!getRecoveryBuildId(buildId)) {
+    return `${bootstrap};`;
   }
-  return `${entryImport}.catch((err) => {
-    var e = new Event('vite:preloadError', { cancelable: true });
-    e.payload = err;
-    window.dispatchEvent(e);
-    if (!e.defaultPrevented) {
-      throw err;
+  return `Promise.resolve().then(() => (${bootstrap})).catch((error) => {
+    if (window.dispatchEvent(new Event('waku:chunk-load-error', { cancelable: true }))) {
+      throw error;
     }
   });`;
 }
 
 export function getBootstrapPreamble(options: {
+  buildId?: string | undefined;
+  bundleConfig?: BundleConfig | undefined;
   hydrate: boolean;
   initialRsc: boolean;
   debugId?: string | undefined;
 }) {
   return `
-    ${getVersionSkewRecoveryCode()}
+    ${options.bundleConfig ? `globalThis.__WAKU_BUNDLE_CONFIG__ = ${JSON.stringify(options.bundleConfig)};` : ''}
+    ${getVersionSkewRecoveryCode(options.buildId ?? import.meta.env?.WAKU_BUILD_ID)}
     ${options.hydrate ? 'globalThis.__WAKU_HYDRATE__ = true;' : ''}
     ${
       options.initialRsc
@@ -138,15 +142,22 @@ export function getBootstrapPreamble(options: {
 
 export async function createHtmlFallback(
   html: string,
-  entryUrl: string,
+  bootstrap: string,
   options?: {
+    buildId?: string | undefined;
+    bundleConfig?: BundleConfig | undefined;
     nonce?: string | undefined;
     extraScriptContent?: string | undefined;
   },
 ) {
   const script =
-    getBootstrapPreamble({ hydrate: false, initialRsc: false }) +
-    createBootstrapScriptContent(entryUrl) +
+    getBootstrapPreamble({
+      buildId: options?.buildId,
+      bundleConfig: options?.bundleConfig,
+      hydrate: false,
+      initialRsc: false,
+    }) +
+    createBootstrapScriptContent(bootstrap, options?.buildId) +
     (options?.extraScriptContent || '');
   const stream = await renderToReadableStream(
     createElement('script', { nonce: options?.nonce }, script),

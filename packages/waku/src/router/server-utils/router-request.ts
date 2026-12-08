@@ -1,5 +1,6 @@
 import {
   unstable_formatRscUrl as formatRscUrl,
+  unstable_getBasePath as getBasePath,
   unstable_parseRequest as parseRequest,
 } from 'waku/minimal/server';
 import {
@@ -14,7 +15,6 @@ import {
   parseRoutePath,
 } from '../isomorphic-utils/router-protocol.js';
 
-const getBasePath = () => import.meta.env?.WAKU_CONFIG_BASE_PATH ?? '/';
 const RSC_QUERY_PARAM = 'query';
 
 type RouterRequest =

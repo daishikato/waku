@@ -35,7 +35,7 @@ const testHoisted = vi.hoisted(() => ({
   responses: new Map<string, Array<Payload | Promise<Payload>>>(),
 }));
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: vi.fn(async (responsePromise: Promise<Response>) => {
       const url = await (await responsePromise).text();

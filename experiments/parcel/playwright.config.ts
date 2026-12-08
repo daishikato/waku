@@ -18,7 +18,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' } },
   ],
   webServer: {
-    command: 'node dist/server.js',
+    command: 'node node_modules/waku/cli.js start',
     env: { NODE_ENV: 'production', PORT: String(port) },
     port,
   },

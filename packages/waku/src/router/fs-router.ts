@@ -1,5 +1,4 @@
 import type { FunctionComponent, ReactNode } from 'react';
-import type { ImportGlobFunction } from 'vite/types/importGlob.d.ts';
 // Import the public API directly; the server barrel would cycle through fsRouter.
 import { createPages } from './create-pages.js';
 import type {
@@ -27,12 +26,6 @@ const METHODS: Record<Exclude<keyof DynamicApi['handlers'], 'all'>, true> = {
   QUERY: true,
 };
 
-declare global {
-  interface ImportMeta {
-    glob: ImportGlobFunction;
-  }
-}
-
 export function fsRouter(
   /**
    * A mapping from a file path to a route module, e.g.
@@ -41,15 +34,13 @@ export function fsRouter(
    *     "./pages/index.tsx": () => ({ default: ... }),
    *     "./pages/foo/index.tsx": () => ...,
    *   }
-   * Intended to be created by Vite's import.meta.glob with the pages
-   * directory included in the pattern, e.g.
-   *   import.meta.glob("./pages/**\/*.{tsx,ts}")
+   * Each loader must resolve the exports of the matching route module.
    */
   modules: { [file: string]: () => Promise<unknown> },
   options?: {
     /**
-     * The pages directory name. Must match the directory in the glob
-     * pattern, e.g. `"pages"` for `import.meta.glob('./pages/**\/*')`.
+     * The pages directory name. Must match the directory in the module map
+     * keys, e.g. `"pages"` for `import.meta.glob('./pages/**\/*')`.
      * Glob keys whose first segment doesn't match are ignored.
      * Defaults to `"pages"`.
      */

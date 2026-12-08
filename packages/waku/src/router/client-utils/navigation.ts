@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {
   unstable_combineElements as combineElements,
+  unstable_isDevelopmentBuild as isDevelopmentBuild,
   unstable_shouldReloadForBuildIdMismatch as shouldReloadForBuildIdMismatch,
   useMergeElements_UNSTABLE as useMergeElements,
   useRegisterRscReloadListener_UNSTABLE as useRegisterRscReloadListener,
@@ -123,7 +124,7 @@ export function useNavigation(
   const registerRscReloadListener = useRegisterRscReloadListener();
   const [navigationError, setNavigationError] = useState<NavigationError>();
   useEffect(() => {
-    if (import.meta.hot) {
+    if (isDevelopmentBuild()) {
       // Router owns the HMR target; replace Minimal's initial-path listener.
       registerRscReloadListener(() => {}, { replace: true });
     }
@@ -299,7 +300,7 @@ export function useNavigation(
         return;
       }
       setNavigationError(undefined);
-      if (import.meta.hot) {
+      if (isDevelopmentBuild()) {
         registerRscReloadListener(() => {}, { replace: true });
       }
       const routeUrl = options.url

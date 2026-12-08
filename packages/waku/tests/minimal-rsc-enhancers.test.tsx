@@ -3,8 +3,8 @@
 import { StrictMode, Suspense, act, useEffect, useLayoutEffect } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DEV_BUILD_ID } from '../src/lib/constants.js';
 import { ETAGS_HEADER, ETAGS_ID } from '../src/lib/utils-isomorphic/etags.js';
-import { DEBUG_ID_HEADER } from '../src/lib/utils-isomorphic/react-debug-channel.js';
 import {
   callServerRsc,
   shouldReloadForBuildIdMismatch,
@@ -23,7 +23,7 @@ import {
   useMergeElements_UNSTABLE as useMergeElements,
 } from '../src/minimal/client.js';
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: async (response: Promise<Response>) =>
       (await response).json(),
@@ -46,7 +46,6 @@ afterEach(async () => {
   await act(async () => roots.splice(0).forEach((root) => root.unmount()));
   document.body.replaceChildren();
   clearInitialRscEntries();
-  Reflect.deleteProperty(import.meta, 'hot');
   vi.unstubAllGlobals();
   sessionStorage.clear();
   vi.unstubAllEnvs();
@@ -508,7 +507,7 @@ test('a descendant layout effect finds the configured pipeline on its first fetc
 });
 
 test('a development reload replaces server entries and retains omitted client symbols', async () => {
-  Object.defineProperty(import.meta, 'hot', { configurable: true, value: {} });
+  vi.stubEnv('WAKU_BUILD_ID', DEV_BUILD_ID);
   const CLIENT_STATE = Symbol();
   const root = await mount('initial', [
     (next) => (path, params, options) =>
@@ -544,7 +543,7 @@ test('a development reload replaces server entries and retains omitted client sy
 });
 
 test('a development reload keeps only the symbols the enhanced response omits', async () => {
-  Object.defineProperty(import.meta, 'hot', { configurable: true, value: {} });
+  vi.stubEnv('WAKU_BUILD_ID', DEV_BUILD_ID);
   const RETAINED = Symbol();
   const CLEARED = Symbol();
   let version = 0;
@@ -587,27 +586,6 @@ test('a development reload keeps only the symbols the enhanced response omits', 
   expect(elements[RETAINED]).toBe('retained');
   expect(CLEARED in elements).toBe(true);
   expect(elements[CLEARED]).toBeUndefined();
-});
-
-test('a development server function call keeps its debug info in its response', async () => {
-  Object.defineProperty(import.meta, 'hot', {
-    configurable: true,
-    value: { on: vi.fn(), off: vi.fn(), send: vi.fn() },
-  });
-  const root = await mount('initial');
-  request.mockClear();
-  await act(async () => {
-    await root.fetch('next');
-  });
-  request.mockImplementation(async () => Response.json({ _value: 'value' }));
-  await act(async () => {
-    expect(await callServerRsc('file#action', [])).toBe('value');
-  });
-  expect(
-    request.mock.calls.map(([, init]) =>
-      new Headers(init?.headers).has(DEBUG_ID_HEADER),
-    ),
-  ).toEqual([true, false]);
 });
 
 test('an enhancer that throws rejects the request', async () => {

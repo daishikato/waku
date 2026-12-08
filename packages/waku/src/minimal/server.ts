@@ -26,3 +26,5 @@ export type { ElementSource as Unstable_ElementSource } from '../lib/utils-serve
 
 /** An element record and its etags, with slots held by the client omitted. */
 export type Unstable_BuiltElements = Awaited<ReturnType<typeof buildElements>>;
+
+export { getBasePath as unstable_getBasePath } from '../lib/utils-isomorphic/bundle-config.js';

@@ -1,3 +1,4 @@
+import { unstable_getBasePath as getBasePath } from 'waku/minimal/client';
 import type { NavigationHref } from '../isomorphic-utils/build-route-href.js';
 import {
   addBase,
@@ -5,8 +6,6 @@ import {
   removeBase,
 } from '../isomorphic-utils/route-path.js';
 import type { RouteProps } from '../isomorphic-utils/route-path.js';
-
-const getBasePath = () => import.meta.env?.WAKU_CONFIG_BASE_PATH ?? '/';
 
 export function pathnameToCurrentRoutePath(pathname: string) {
   return pathnameToRoutePath(removeBase(pathname, getBasePath()));

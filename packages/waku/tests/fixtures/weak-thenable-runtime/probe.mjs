@@ -5,7 +5,7 @@ import process from 'node:process';
 import assert from 'node:assert/strict';
 import { createRequire, registerHooks } from 'node:module';
 import { dirname, join } from 'node:path';
-import { URL, fileURLToPath, pathToFileURL } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
 
 const {
@@ -712,13 +712,23 @@ await scenario(
   },
 );
 
-const routerProbeClient =
-  'data:text/javascript,' +
-  encodeURIComponent(`
-    import client from ${JSON.stringify(pathToFileURL(require.resolve('react-server-dom-webpack/client.edge')).href)};
-    export const createFromReadableStream = (stream) =>
-      client.createFromReadableStream(stream, ${JSON.stringify(options)});
-  `);
+const { getDigestIfRenderCancellation } = await import(
+  sourceRoot + 'lib/utils-isomorphic/render-cancellation.ts'
+);
+const probeCacheCodec = {
+  serialize: async (value) => {
+    const stream = server.renderToReadableStream(
+      value,
+      {},
+      {
+        onError: getDigestIfRenderCancellation,
+      },
+    );
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  },
+  deserialize: (bytes) =>
+    client.createFromReadableStream(new Response(bytes).body, options),
+};
 const routerProbeHooks = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === 'waku/minimal/server') {
@@ -726,9 +736,6 @@ const routerProbeHooks = registerHooks({
     }
     if (specifier === 'waku/server') {
       return nextResolve(sourceRoot + 'server.ts', context);
-    }
-    if (specifier === '@vitejs/plugin-rsc/react/rsc/client') {
-      return nextResolve(routerProbeClient, context);
     }
     return nextResolve(specifier, context);
   },
@@ -746,7 +753,7 @@ try {
   const { cancelRender, isRenderCancellation } = await import(
     sourceRoot + 'lib/utils-isomorphic/render-cancellation.ts'
   );
-  const { serializeRsc } = await import(sourceRoot + 'server.ts');
+  const serializeRsc = probeCacheCodec.serialize;
   const inRequest = (fn) =>
     runWithRouterStore({ req: new Request('http://localhost/page') }, fn);
 
@@ -756,7 +763,10 @@ try {
       let factories = 0;
       let renders = 0;
       const saved = new Map();
-      const cache = createElementCache((id, entry) => saved.set(id, entry));
+      const cache = createElementCache(
+        (id, entry) => saved.set(id, entry),
+        probeCacheCodec,
+      );
       async function AsyncGuard() {
         await tick();
         if (++renders === 1) cancelRender();
@@ -817,7 +827,7 @@ try {
   await scenario(
     'Router records an intent from a dynamic nested render',
     async () => {
-      const cache = createElementCache();
+      const cache = createElementCache(undefined, probeCacheCodec);
       async function AsyncGuard() {
         await tick();
         getRouteIntent().record({ status: 404 });
@@ -861,7 +871,7 @@ try {
       const marker = '\n1:E{"digest":"WAKU_CANCEL_RENDER"}\n';
       const text = '長い文字列'.repeat(400) + marker;
       const binary = new TextEncoder().encode(marker);
-      const cache = createElementCache();
+      const cache = createElementCache(undefined, probeCacheCodec);
       await inRequest(async () => {
         await cache.set('slot/page', () =>
           React.createElement('section', { binary }, text),
@@ -882,7 +892,7 @@ try {
         if (++renders === 1) cancelRender();
         return 'recovered';
       }
-      const cache = createElementCache();
+      const cache = createElementCache(undefined, probeCacheCodec);
       const entries = createRouteEntries(
         async () => ({
           elements: {
@@ -923,7 +933,7 @@ try {
   await scenario(
     'Router retains request intent when a dynamic element factory cancels',
     async () => {
-      const cache = createElementCache();
+      const cache = createElementCache(undefined, probeCacheCodec);
       const entries = createRouteEntries(
         async () => ({
           elements: {
