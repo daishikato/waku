@@ -12,6 +12,12 @@ import type { Page, Request } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { prepareNormalSetup, test, waitForHydration } from './utils.js';
 
+// eslint-disable-next-line playwright/no-skipped-test
+test.skip(
+  true,
+  'The Parcel CLI does not implement hot updates or server restarts',
+);
+
 const startApp = prepareNormalSetup('hot-reload');
 
 const minimalFixtureSrc = fileURLToPath(

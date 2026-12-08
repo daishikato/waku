@@ -57,7 +57,12 @@ test.describe('fs-router', () => {
     await expect(page.getByRole('heading', { name: 'Foo' })).toBeVisible();
   });
 
-  test('reloads on build id mismatch', async ({ page }) => {
+  test('reloads on build id mismatch', async ({ page, mode }) => {
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(
+      mode === 'DEV',
+      'Version-skew recovery requires production build IDs',
+    );
     let navigations = 0;
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) {
@@ -90,7 +95,13 @@ test.describe('fs-router', () => {
 
   test('reloads once when a lazy slice stays on another build', async ({
     page,
+    mode,
   }) => {
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(
+      mode === 'DEV',
+      'Version-skew recovery requires production build IDs',
+    );
     await page.goto(`http://localhost:${port}`);
     await waitForHydration(page);
     const html = await page.content();
@@ -130,12 +141,13 @@ test.describe('fs-router', () => {
 
   test('recovers when the entry chunk itself fails to load', async ({
     page,
-    mode,
   }) => {
     // https://github.com/wakujs/waku/issues/2238
-    // Dev bootstrap is a virtual module, not a hashed asset.
     // eslint-disable-next-line playwright/no-skipped-test
-    test.skip(mode === 'DEV', 'covers the production bootstrap import only');
+    test.skip(
+      true,
+      'Targets Vite bootstrap assets; Parcel coverage is in parcel.prd.spec.ts',
+    );
     const staleEntry = '/assets/index-stale-build.js';
     let navigations = 0;
     let staleEntryRequests = 0;
@@ -189,11 +201,13 @@ test.describe('fs-router', () => {
 
   test('stops reloading when the entry chunk stays broken', async ({
     page,
-    mode,
   }) => {
     // https://github.com/wakujs/waku/issues/2238
     // eslint-disable-next-line playwright/no-skipped-test
-    test.skip(mode === 'DEV', 'covers the production bootstrap import only');
+    test.skip(
+      true,
+      'Targets Vite bootstrap assets; Parcel coverage is in parcel.prd.spec.ts',
+    );
     const staleEntry = '/assets/index-stale-build.js';
     let navigations = 0;
     page.on('framenavigated', (frame) => {
@@ -231,10 +245,12 @@ test.describe('fs-router', () => {
 
   test('leaving while a chunk loads does not reload the page', async ({
     page,
-    mode,
   }) => {
     // eslint-disable-next-line playwright/no-skipped-test
-    test.skip(mode === 'DEV', 'covers the production recovery only');
+    test.skip(
+      true,
+      'Targets a Vite layout chunk; Parcel coverage is in parcel.prd.spec.ts',
+    );
     // Leaving from a hydrated page makes Firefox hit the bug every time.
     await page.goto(`http://localhost:${port}/subroute`);
     await waitForHydration(page);

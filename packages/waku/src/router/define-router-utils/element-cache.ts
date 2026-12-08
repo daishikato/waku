@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
-import type { Unstable_ElementSource as ElementSource } from 'waku/minimal/server';
+import type {
+  Unstable_ElementCacheCodec as ElementCacheCodec,
+  Unstable_ElementSource as ElementSource,
+} from 'waku/minimal/server';
 import { deserializeRsc, serializeRsc } from 'waku/server';
 
 const bytesToBase64 = (bytes: Uint8Array) => {
@@ -17,6 +20,10 @@ type CacheId = string;
 
 export function createElementCache(
   onSerialize?: (cacheId: CacheId, data: string) => void,
+  { serialize, deserialize }: ElementCacheCodec = {
+    serialize: serializeRsc,
+    deserialize: deserializeRsc,
+  },
 ) {
   const cache = new Map<CacheId, Promise<Uint8Array>>();
   return {
@@ -27,19 +34,17 @@ export function createElementCache(
     get: (cacheId: CacheId) =>
       cache
         .get(cacheId)
-        ?.then((result) => deserializeRsc(result) as Promise<ReactNode>),
+        ?.then((result) => deserialize(result) as Promise<ReactNode>),
     set: async (cacheId: CacheId, render: ElementSource['render']) => {
       if (cache.has(cacheId)) {
         return;
       }
-      const entry = (async () => serializeRsc(await render()))().catch(
-        (error) => {
-          if (cache.get(cacheId) === entry) {
-            cache.delete(cacheId);
-          }
-          throw error;
-        },
-      );
+      const entry = (async () => serialize(await render()))().catch((error) => {
+        if (cache.get(cacheId) === entry) {
+          cache.delete(cacheId);
+        }
+        throw error;
+      });
       cache.set(cacheId, entry);
       const result = await entry;
       onSerialize?.(cacheId, bytesToBase64(result));

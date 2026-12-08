@@ -105,9 +105,7 @@ export default createServerEntryAdapter(
     ) => {
       let cloudflareContext;
       try {
-        cloudflareContext = await import(
-          /* @vite-ignore */ DO_NOT_BUNDLE + 'cloudflare:workers'
-        );
+        cloudflareContext = await import(DO_NOT_BUNDLE + 'cloudflare:workers');
       } catch {
         // Not in a Cloudflare environment
       }
@@ -152,12 +150,10 @@ export default createServerEntryAdapter(
       fetch: fetchFn,
       build: async (utils, { buildToken }: Partial<BuildOptions> = {}) => {
         const server = await utils.unstable_startPreviewServer();
-        // Fallback middleware for the case without @cloudflare/vite-plugin
+        // Local build preview can serve the static build stream directly.
         server.middlewares.use(async (_req, res, next) => {
           try {
-            const { Readable } = await import(
-              /* @vite-ignore */ DO_NOT_BUNDLE + 'node:stream'
-            );
+            const { Readable } = await import(DO_NOT_BUNDLE + 'node:stream');
             Readable.fromWeb(buildBody() as never).pipe(res);
           } catch (err) {
             next(err);

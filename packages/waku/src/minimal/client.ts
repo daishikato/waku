@@ -12,6 +12,8 @@ export {
   useMergeElements as useMergeElements_UNSTABLE,
   combineElements as unstable_combineElements,
   formatRscUrl as unstable_formatRscUrl,
+  getBasePath as unstable_getBasePath,
+  isDevelopmentBuild as unstable_isDevelopmentBuild,
   hasRenderCancellationDigest as unstable_hasRenderCancellationDigest,
   isImmutableElement as unstable_isImmutableElement,
   shouldReloadForBuildIdMismatch as unstable_shouldReloadForBuildIdMismatch,

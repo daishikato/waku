@@ -25,7 +25,11 @@ describe('createRenderUtils', () => {
     const renderToReadableStream = vi.fn(() => new ReadableStream());
     const renderHtmlFallback = vi.fn(
       async (options?: Parameters<typeof createHtmlFallback>[2]) =>
-        createHtmlFallback('<html><body></body></html>', '/entry.js', options),
+        createHtmlFallback(
+          '<html><body></body></html>',
+          'import("/entry.js")',
+          options,
+        ),
     );
     const renderUtils = createRenderUtils({
       temporaryReferences: undefined,

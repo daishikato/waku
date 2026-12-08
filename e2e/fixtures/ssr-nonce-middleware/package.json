@@ -12,7 +12,7 @@
     "hono": "^4.13.17",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
-    "react-server-dom-webpack": "~19.3.1",
+    "react-server-dom-parcel": "~19.3.1",
     "waku": "latest"
   },
   "devDependencies": {

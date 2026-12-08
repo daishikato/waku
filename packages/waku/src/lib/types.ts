@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Config } from '../config.js';
+import type { PreviewServer } from './utils-build/preview.js';
 import type { Etags } from './utils-isomorphic/etags.js';
-import type { PreviewServer } from './vite-rsc/preview.js';
 
 type Elements = Record<string, unknown>;
 
@@ -35,6 +35,12 @@ export type RenderHtmlFallback = (options?: {
   nonce?: string;
   unstable_extraScriptContent?: string;
 }) => Promise<Response>;
+
+/** Round-trips an immutable element with its client and server references intact. */
+export type ElementCacheCodec = {
+  serialize: (element: unknown) => Promise<Uint8Array>;
+  deserialize: (bytes: Uint8Array) => Promise<unknown>;
+};
 
 export type EmitFile = (
   filePath: string,
@@ -70,6 +76,7 @@ export type HandleRequest = (
     renderHtml: RenderHtml;
     renderHtmlFallback: RenderHtmlFallback;
     loadBuildMetadata: (key: string) => Promise<string | undefined>;
+    unstable_elementCacheCodec?: ElementCacheCodec;
   },
 ) => Promise<ReadableStream | Response | null | undefined>;
 
@@ -88,6 +95,7 @@ export type HandleBuild = (utils: {
     options?: Parameters<RenderHtmlFallback>[0],
   ) => Promise<void>;
   unstable_registerPrunableFile: (srcPath: string) => void;
+  unstable_elementCacheCodec?: ElementCacheCodec;
 }) => Promise<void>;
 
 /** Runtime and build handlers passed to a Waku adapter. */
@@ -129,7 +137,7 @@ export type CreateServerEntryAdapter = <Options>(
       processRequest: ProcessRequest;
       processBuild: ProcessBuild;
       unstable_setAllEnv: (newEnv: Readonly<Record<string, unknown>>) => void;
-      config: Omit<Required<Config>, 'vite'>;
+      config: Required<Config>;
       isBuild: boolean;
     },
     options?: Options,

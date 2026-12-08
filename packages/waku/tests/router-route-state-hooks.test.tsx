@@ -13,6 +13,7 @@ import {
   test,
   vi,
 } from 'vitest';
+import { DEV_BUILD_ID } from '../src/lib/constants.js';
 import * as minimalClientRuntime from '../src/minimal/client-runtime.js';
 import { INTERNAL_ServerRoot } from '../src/minimal/client-runtime.js';
 import type { FetchRsc } from '../src/minimal/client-utils/root-store.js';
@@ -147,13 +148,6 @@ describe('useInitialRoute', () => {
 });
 
 describe('useHmrRefetch', () => {
-  const stubHot = () => {
-    Object.defineProperty(import.meta, 'hot', {
-      configurable: true,
-      value: {},
-    });
-  };
-
   let cache: RouterCache;
 
   beforeEach(() => {
@@ -161,11 +155,11 @@ describe('useHmrRefetch', () => {
     const fetchRsc = vi.fn<FetchRsc>();
     vi.spyOn(minimalClient, 'useFetchRsc_UNSTABLE').mockReturnValue(fetchRsc);
     cache = getRouterCacheForTest(fetchRsc);
-    stubHot();
+    vi.stubEnv('WAKU_BUILD_ID', DEV_BUILD_ID);
   });
 
   afterEach(() => {
-    Reflect.deleteProperty(import.meta, 'hot');
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
     (
       globalThis as { __WAKU_RSC_RELOAD_LISTENERS__?: (() => void)[] }

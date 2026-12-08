@@ -142,7 +142,7 @@ const postBuild = async ({
       path.posix.join(distDir, 'server'),
       path.posix.join(distDir, DIST_PUBLIC),
     );
-    // Fallback for the case without @cloudflare/vite-plugin.
+    // Provide the worker configuration when the bundler has not emitted one.
     fs.writeFileSync(
       distServerWranglerJson,
       getWranglerConfig(true, assetsDirectory, 'index.js'),

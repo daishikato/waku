@@ -78,7 +78,7 @@ export function createBuildHandler({
     const cachedElements: Record<string, string> = {};
     const cache = createElementCache((id, entry) => {
       cachedElements[id] = entry;
-    });
+    }, utils.unstable_elementCacheCodec);
     const moduleIdsByPrefetchRegExp: Record<string, string[]> = {};
     const staticRouterDefinitionByRoutePath: Record<
       string,

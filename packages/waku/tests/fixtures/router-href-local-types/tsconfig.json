@@ -6,6 +6,7 @@
     "incremental": false,
     "noEmit": true,
     "emitDeclarationOnly": false,
+    "types": ["node"],
     "lib": ["esnext", "dom", "dom.iterable"]
   },
   "include": [

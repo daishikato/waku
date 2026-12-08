@@ -17,7 +17,7 @@ describe('createHtmlFallback', () => {
   it('adds bootstrap code to the shell without enabling SSR or an initial payload', async () => {
     const html = await createHtmlFallback(
       '<html><body></body></html>',
-      '/entry.js',
+      'import("/entry.js")',
     );
     expect(html).toContain('import("/entry.js");');
     expect(html).not.toContain('__WAKU_HYDRATE__');
@@ -30,8 +30,9 @@ describe('createHtmlFallback', () => {
     vi.stubEnv('WAKU_BUILD_ID', buildId);
     const html = await createHtmlFallback(
       '<html><body></body></html>',
-      entryUrl,
+      `import(${JSON.stringify(entryUrl)})`,
       {
+        buildId,
         nonce: 'nonce"<&',
         extraScriptContent: 'bootstrap.value = "</script><!--<script>";',
       },
@@ -57,10 +58,11 @@ describe('createHtmlFallback', () => {
       document: { readyState: 'complete' },
       sessionStorage,
     });
+    await Promise.resolve();
     expect(imports).toEqual([entryUrl]);
     expect(bootstrap.value).toBe('</script><!--<script>');
     const preventDefault = vi.fn();
-    listeners.get('vite:preloadError')!({ preventDefault });
+    listeners.get('waku:chunk-load-error')!({ preventDefault });
     expect(sessionStorage.setItem).toHaveBeenCalledWith(
       'waku:preload-error-build-id',
       buildId,
@@ -113,35 +115,22 @@ it('the server bootstrap replaces a __FLIGHT_DATA that is not its array', async 
 });
 
 describe('createBootstrapScriptContent', () => {
-  it('dispatches vite:preloadError on failure when a build id is set', () => {
-    vi.stubEnv('WAKU_BUILD_ID', 'test-build');
-    const content = createBootstrapScriptContent('/assets/index-abc123.js');
-    expect(content).toContain('import("/assets/index-abc123.js").catch');
-    expect(content).toContain('vite:preloadError');
+  const expression = 'import("/assets/client/bootstrap.abc123.js")';
+  it('dispatches the failure event when a build id is set', () => {
+    const content = createBootstrapScriptContent(expression, 'test-build');
+    expect(content).toContain(expression);
+    expect(content).toContain('waku:chunk-load-error');
     expect(() => new Function(content)).not.toThrow();
   });
 
-  it('escapes the entry url', () => {
-    vi.stubEnv('WAKU_BUILD_ID', 'test-build');
-    const content = createBootstrapScriptContent('/a"b\\c.js');
-    expect(() => new Function(content)).not.toThrow();
+  it('terminates the bare expression without a build id', () => {
+    expect(createBootstrapScriptContent(expression)).toBe(`${expression};`);
   });
 
-  it('emits a terminated bare import without a build id', () => {
-    // Trailing semicolon: extraScriptContent must not continue the import.
-    expect(createBootstrapScriptContent('/assets/index-abc123.js')).toBe(
-      'import("/assets/index-abc123.js");',
+  it('keeps recovery off in dev', () => {
+    expect(createBootstrapScriptContent(expression, 'dev')).toBe(
+      `${expression};`,
     );
-  });
-
-  it('emits a bare import in dev, where recovery stays off', () => {
-    // https://github.com/wakujs/waku/issues/2238
-    vi.stubEnv('WAKU_BUILD_ID', 'dev');
-    expect(
-      createBootstrapScriptContent(
-        '/@id/__x00__virtual:vite-rsc/browser-entry',
-      ),
-    ).toBe('import("/@id/__x00__virtual:vite-rsc/browser-entry");');
   });
 });
 
@@ -149,7 +138,7 @@ describe('version skew recovery code', () => {
   it('emits the reload listener when a build id is set', () => {
     vi.stubEnv('WAKU_BUILD_ID', 'test-build');
     const code = getBootstrapPreamble({ hydrate: false, initialRsc: false });
-    expect(code).toContain("addEventListener('vite:preloadError'");
+    expect(code).toContain("addEventListener('waku:chunk-load-error'");
     expect(code).toContain('window.location.reload()');
     expect(() => new Function(code)).not.toThrow();
   });
@@ -186,7 +175,7 @@ describe('version skew recovery code', () => {
     );
     const preloadError = () => {
       const e = { preventDefault: vi.fn() };
-      for (const fn of listeners.get('vite:preloadError') ?? []) {
+      for (const fn of listeners.get('waku:chunk-load-error') ?? []) {
         fn(e);
       }
       return e;
@@ -326,15 +315,15 @@ describe('getBootstrapPreamble', () => {
   it('registers the recovery listener ahead of everything else', () => {
     vi.stubEnv('WAKU_BUILD_ID', 'test-build');
     const preamble = getBootstrapPreamble({ hydrate: true, initialRsc: true });
-    expect(preamble).toContain("addEventListener('vite:preloadError'");
-    expect(preamble.indexOf('vite:preloadError')).toBeLessThan(
+    expect(preamble).toContain("addEventListener('waku:chunk-load-error'");
+    expect(preamble.indexOf('waku:chunk-load-error')).toBeLessThan(
       preamble.indexOf('__WAKU_HYDRATE__'),
     );
   });
 
   it('omits the listener without a build id', () => {
     const preamble = getBootstrapPreamble({ hydrate: true, initialRsc: true });
-    expect(preamble).not.toContain('vite:preloadError');
+    expect(preamble).not.toContain('waku:chunk-load-error');
     expect(preamble).toContain('__WAKU_HYDRATE__');
   });
   it('provides the initial RSC payload separately from client prefetches', () => {

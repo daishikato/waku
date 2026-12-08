@@ -24,7 +24,8 @@ const postBuild = async ({
 }: BuildOptions) => {
   const SERVE_JS = 'serve-vercel.js';
   const serveCode = `
-import { INTERNAL_runFetch, unstable_serverEntry } from './server/index.js';
+import bundle from './server/index.js';
+const { INTERNAL_runFetch, unstable_serverEntry } = bundle;
 
 const getRequestListener = unstable_serverEntry.INTERNAL_getRequestListener;
 

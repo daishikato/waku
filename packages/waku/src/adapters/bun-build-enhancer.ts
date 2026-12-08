@@ -6,7 +6,8 @@ export type BuildOptions = { distDir: string };
 const postBuild = async ({ distDir }: BuildOptions) => {
   const SERVE_JS = 'serve-bun.js';
   const serveCode = `
-import { INTERNAL_runFetch } from './server/index.js';
+import bundle from './server/index.js';
+const { INTERNAL_runFetch } = bundle;
 
 Bun.serve({
   fetch: (req, ...args) => INTERNAL_runFetch(Bun.env, req, ...args),

@@ -8,9 +8,10 @@ export type CounterProps = {
   ping: () => Promise<string>;
   increase: (value: number) => Promise<number>;
   wrap: (node: ReactNode) => Promise<ReactNode>;
+  stringify: () => Promise<string>;
 };
 
-export function Counter({ increase, ping, wrap }: CounterProps) {
+export function Counter({ increase, ping, wrap, stringify }: CounterProps) {
   const [pong, setPong] = useState<string | null>(null);
   const [counter, setCounter] = useState(0);
   const [wrapped, setWrapped] = useState<ReactNode>(null);
@@ -29,6 +30,12 @@ export function Counter({ increase, ping, wrap }: CounterProps) {
         }}
       >
         ping
+      </button>
+      <button
+        data-testid="stringify"
+        onClick={() => stringify().then(setPong).catch(console.error)}
+      >
+        Stringify
       </button>
       <p data-testid="counter">{counter}</p>
       <button

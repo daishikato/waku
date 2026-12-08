@@ -62,7 +62,7 @@ const mocks = vi.hoisted(() => ({
   createTemporaryReferenceSet: vi.fn<() => Map<string, unknown>>(),
 }));
 
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: mocks.createFromFetch,
     encodeReply: mocks.encodeReply,

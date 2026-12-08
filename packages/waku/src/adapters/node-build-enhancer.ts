@@ -6,8 +6,9 @@ export type BuildOptions = { distDir: string };
 const postBuild = async ({ distDir }: BuildOptions) => {
   const SERVE_JS = 'serve-node.js';
   const serveCode = `
-import { INTERNAL_runFetch, unstable_serverEntry } from './server/index.js';
+import bundle from './server/index.js';
 
+const { INTERNAL_runFetch, unstable_serverEntry } = bundle;
 const { serve } = unstable_serverEntry;
 
 const host = process.env.HOST;

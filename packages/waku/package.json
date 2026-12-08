@@ -45,10 +45,6 @@
       "types": "./dist/internals.d.ts",
       "default": "./dist/internals.js"
     },
-    "./vite-plugins": {
-      "types": "./dist/vite-plugins.d.ts",
-      "default": "./dist/vite-plugins.js"
-    },
     "./adapters/*": {
       "types": "./dist/adapters/*.d.ts",
       "default": "./dist/adapters/*.js"
@@ -76,6 +72,18 @@
     "./router/server": {
       "types": "./dist/router/server.d.ts",
       "default": "./dist/router/server.js"
+    },
+    "./parcel-ssr": {
+      "types": "./dist/lib/parcel-rsc/ssr.d.ts",
+      "default": "./dist/lib/parcel-rsc/ssr.js"
+    },
+    "./parcel-runtime": {
+      "types": "./dist/lib/parcel-rsc/runtime.d.ts",
+      "default": "./dist/lib/parcel-rsc/runtime.js"
+    },
+    "./parcel-browser": {
+      "types": "./dist/lib/parcel-entries/entry.browser.d.ts",
+      "default": "./dist/lib/parcel-entries/entry.browser.js"
     }
   },
   "bin": {
@@ -99,20 +107,22 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "@vitejs/plugin-react": "^6.0.1",
-    "@vitejs/plugin-rsc": "^0.5.41",
+    "@parcel/config-default": "2.16.4",
+    "@parcel/core": "2.16.4",
+    "@parcel/plugin": "2.16.4",
+    "@parcel/runtime-rsc": "2.16.4",
     "dotenv": "^18.0.10",
     "hono": "^4.13.17",
-    "magic-string": "^1.4.5",
     "picocolors": "^1.1.1",
     "rsc-html-stream": "^0.0.8",
-    "vite": "^8.3.7"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@swc/cli": "^0.8.2",
     "happy-dom": "^21.0.4",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
+    "react-server-dom-parcel": "~19.3.1",
     "react-server-dom-webpack": "~19.3.1",
     "ts-expect": "^1.3.0",
     "typescript": "^6.0.3",
@@ -121,6 +131,6 @@
   "peerDependencies": {
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
-    "react-server-dom-webpack": "~19.3.1"
+    "react-server-dom-parcel": "~19.3.1"
   }
 }

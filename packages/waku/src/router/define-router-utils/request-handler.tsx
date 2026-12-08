@@ -77,14 +77,24 @@ export function createRequestHandler({
     loadBuildMetadata: (key: string) => Promise<string | undefined>,
   ) => Promise<void>;
 }): HandleRequest {
-  const requestElementCache = createElementCache();
+  let elementCache: ReturnType<typeof createElementCache> | undefined;
   let requestElementCacheInit: Promise<void> | undefined;
   let cachedModuleIdsByPrefetchRegExp: Record<string, string[]> | undefined;
 
   return async (
     input,
-    { renderRsc, renderHtml, renderHtmlFallback, loadBuildMetadata },
+    {
+      renderRsc,
+      renderHtml,
+      renderHtmlFallback,
+      loadBuildMetadata,
+      unstable_elementCacheCodec,
+    },
   ) => {
+    const requestElementCache = (elementCache ??= createElementCache(
+      undefined,
+      unstable_elementCacheCodec,
+    ));
     const renderIntentRsc = async (): ReturnType<HandleRequest> => {
       const intent = getRouteIntent();
       const pathname =

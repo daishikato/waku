@@ -35,17 +35,17 @@ const run = async () => {
   } else if (values.help) {
     displayUsage();
   } else if (cmd === 'dev') {
-    const { runDev } = await import('./lib/vite-rsc/cmd-dev.js');
+    const { runDev } = await import('./lib/parcel-build/cmd-dev.js');
     await runDev(values);
   } else if (cmd === 'build') {
-    const { runBuild } = await import('./lib/vite-rsc/cmd-build.js');
+    const { runBuild } = await import('./lib/parcel-build/cmd-build.js');
     await runBuild();
     process.exit(0);
   } else if (cmd === 'start') {
-    const { runStart } = await import('./lib/vite-rsc/cmd-start.js');
+    const { runStart } = await import('./lib/parcel-build/cmd-start.js');
     await runStart(values);
   } else if (cmd === 'router') {
-    const { runRouter } = await import('./lib/vite-rsc/cmd-router.js');
+    const { runRouter } = await import('./lib/parcel-build/cmd-router.js');
     await runRouter(positionals[1]);
     process.exit(0);
   } else {

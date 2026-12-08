@@ -38,7 +38,7 @@ test('client consumers import only client and isomorphic utilities', async () =>
     'minimal/client.ts',
     'minimal/client-runtime.tsx',
     'minimal/client-utils/root-store.ts',
-    'lib/vite-entries/entry.browser.tsx',
+    'lib/parcel-entries/entry.browser.ts',
   ]) {
     expect(await lintImport(file, 'lib/utils-isomorphic/log.ts')).toEqual([]);
     expect(await lintImport(file, 'lib/utils-client/initial-rsc.ts')).toEqual(
@@ -69,7 +69,7 @@ test('client consumers import only client and isomorphic utilities', async () =>
   ).toEqual(['import/no-restricted-paths']);
   expect(
     await lint(
-      'lib/vite-entries/entry.browser.tsx',
+      'lib/parcel-entries/entry.browser.ts',
       "void import('../utils-build/config.js');\n",
     ),
   ).toEqual(['import/no-restricted-paths']);
@@ -81,10 +81,8 @@ test('server consumers import only server and isomorphic utilities', async () =>
     'internals.ts',
     'minimal/server.ts',
     'lib/hono/middleware.ts',
-    'lib/vite-rsc/handler.ts',
-    'lib/vite-rsc/ssr.tsx',
-    'lib/vite-entries/entry.server.tsx',
-    'lib/vite-entries/entry.ssr.tsx',
+    'lib/parcel-rsc/runtime.ts',
+    'lib/parcel-rsc/ssr.ts',
   ]) {
     expect(await lintImport(file, 'lib/utils-isomorphic/log.ts')).toEqual([]);
     expect(await lintImport(file, 'lib/utils-server/render.ts')).toEqual([]);
@@ -97,11 +95,11 @@ test('server consumers import only server and isomorphic utilities', async () =>
   }
 }, 60_000);
 
-test('CLI and Vite tooling can import build and server utilities', async () => {
+test('CLI and Parcel tooling can import build and server utilities', async () => {
   for (const file of [
-    'vite-plugins.ts',
-    'lib/vite-rsc/loader.ts',
-    'lib/vite-plugins/rsc-devtools.ts',
+    'lib/parcel-build/cmd-router.ts',
+    'lib/parcel-build/loader.ts',
+    'lib/parcel-build/cmd-build.ts',
   ]) {
     expect(await lintImport(file, 'lib/utils-build/config.ts')).toEqual([]);
     expect(await lintImport(file, 'lib/utils-server/render.ts')).toEqual([]);
@@ -118,7 +116,7 @@ test('client runtime consumers cannot import server or tooling entry points', as
     'minimal/client-utils/root-store.ts',
     'lib/utils-client/initial-rsc.ts',
     'lib/utils-isomorphic/log.ts',
-    'lib/vite-entries/entry.browser.tsx',
+    'lib/parcel-entries/entry.browser.ts',
     'router/client.tsx',
     'router/client-core.ts',
     'router/base-types.ts',
@@ -132,7 +130,8 @@ test('client runtime consumers cannot import server or tooling entry points', as
       'waku/router/server',
       'waku/internals',
       'waku/adapter-builders',
-      'waku/vite-plugins',
+      'waku/parcel-runtime',
+      'waku/parcel-ssr',
       'waku/adapters/node',
     ]) {
       expect(
@@ -151,7 +150,6 @@ test('client runtime consumers cannot import server or tooling entry points', as
       'router/server.ts',
       'internals.ts',
       'adapter-builders.ts',
-      'vite-plugins.ts',
       'adapters/node.ts',
       'main.react-server.ts',
     ]) {

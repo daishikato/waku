@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 
-vi.mock('@vitejs/plugin-rsc/rsc/server', () => ({
+vi.mock('react-server-dom-parcel/server.edge', () => ({
   createTemporaryReferenceSet: () => new Map(),
   decodeAction: vi.fn(),
   decodeFormState: vi.fn(),
@@ -8,13 +8,6 @@ vi.mock('@vitejs/plugin-rsc/rsc/server', () => ({
   loadServerAction: vi.fn(),
   renderToReadableStream: vi.fn(),
 }));
-vi.mock('virtual:vite-rsc-waku/build-metadata', () => ({
-  buildMetadata: new Map(),
-}));
-vi.mock('virtual:vite-rsc-waku/config', async () => {
-  const { resolveConfig } = await import('../src/lib/utils-build/config.js');
-  return { config: resolveConfig({}), isBuild: true };
-});
 vi.mock('waku/adapter-builders', () => import('../src/adapter-builders.js'));
 vi.mock('waku/internals', () => import('../src/internals.js'));
 vi.mock('cloudflare:workers', () => ({
@@ -27,6 +20,18 @@ const buildPath = 'http://localhost/__waku_internal_build_static_files';
 const tokenHeader = 'x-waku-internal-build-token';
 
 const createEntry = async () => {
+  const { configureParcelRuntime } =
+    await import('../src/lib/parcel-rsc/runtime.js');
+  const { resolveConfig } = await import('../src/lib/utils-build/config.js');
+  configureParcelRuntime({
+    config: resolveConfig({}),
+    isBuild: false,
+    buildId: '',
+    ssr: {
+      INTERNAL_renderHtmlStream: vi.fn(),
+      INTERNAL_renderHtmlFallback: vi.fn(),
+    },
+  });
   const { default: adapter } = await import('../src/adapters/cloudflare.js');
   const handleBuild = vi.fn(async () => {});
   const entry = adapter({ handleRequest: async () => null, handleBuild });

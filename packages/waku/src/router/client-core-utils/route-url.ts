@@ -1,3 +1,4 @@
+import { unstable_getBasePath as getBasePath } from 'waku/minimal/client';
 import type { NavigationHref } from '../isomorphic-utils/build-route-href.js';
 import {
   addBase,
@@ -7,13 +8,11 @@ import {
 import type { RouteProps } from '../isomorphic-utils/route-path.js';
 
 export function pathnameToCurrentRoutePath(pathname: string) {
-  return pathnameToRoutePath(
-    removeBase(pathname, import.meta.env.WAKU_CONFIG_BASE_PATH),
-  );
+  return pathnameToRoutePath(removeBase(pathname, getBasePath()));
 }
 
 export function resolveRouteHref(to: NavigationHref): string {
-  return addBase(to, import.meta.env.WAKU_CONFIG_BASE_PATH);
+  return addBase(to, getBasePath());
 }
 
 export function parseRoute(url: URL): RouteProps {
@@ -27,7 +26,7 @@ export function parseRoute(url: URL): RouteProps {
 
 export function getRouteUrl(route: RouteProps): URL {
   const nextUrl = new URL(window.location.href);
-  nextUrl.pathname = addBase(route.path, import.meta.env.WAKU_CONFIG_BASE_PATH);
+  nextUrl.pathname = addBase(route.path, getBasePath());
   nextUrl.search = route.query;
   nextUrl.hash = route.hash;
   return nextUrl;

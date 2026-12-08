@@ -18,7 +18,7 @@ const clientModules = [
   'packages/waku/src/minimal/client-runtime.tsx',
   'packages/waku/src/minimal/client-utils',
   'packages/waku/src/lib/utils-client',
-  'packages/waku/src/lib/vite-entries/entry.browser.tsx',
+  'packages/waku/src/lib/parcel-entries/entry.browser.ts',
   'packages/waku/src/router/client.tsx',
   'packages/waku/src/router/client-core.ts',
   'packages/waku/src/router/base-types.ts',
@@ -37,8 +37,8 @@ const clientFiles = [
 ];
 
 const serverEntryImportPatterns = [
-  '^waku/(?:server|minimal/server|router/server|internals|adapter-builders|vite-plugins|adapters/[^?#]+)(?:[?#].*)?$',
-  String.raw`^\..*/(?:server|internals|adapter-builders|vite-plugins|main\.react-server)(?:\.[jt]sx?)?(?:[?#].*)?$`,
+  '^waku/(?:server|minimal/server|router/server|internals|adapter-builders|parcel-runtime|parcel-ssr|adapters/[^?#]+)(?:[?#].*)?$',
+  String.raw`^\..*/(?:server|internals|adapter-builders|parcel-runtime|parcel-ssr|main\.react-server)(?:\.[jt]sx?)?(?:[?#].*)?$`,
   String.raw`^\..*/adapters/`,
 ];
 
@@ -59,10 +59,8 @@ const serverModules = [
   'packages/waku/src/minimal/server.ts',
   'packages/waku/src/lib/hono',
   'packages/waku/src/lib/utils-server',
-  'packages/waku/src/lib/vite-entries/entry.server.tsx',
-  'packages/waku/src/lib/vite-entries/entry.ssr.tsx',
-  'packages/waku/src/lib/vite-rsc/handler.ts',
-  'packages/waku/src/lib/vite-rsc/ssr.tsx',
+  'packages/waku/src/lib/parcel-rsc/runtime.ts',
+  'packages/waku/src/lib/parcel-rsc/ssr.ts',
 ];
 
 const routerImportRestrictions = {
@@ -330,12 +328,7 @@ export default defineConfig(
     },
   },
   {
-    files: [
-      'packages/waku/cli.js',
-      'packages/waku/src/lib/vite-entries/*',
-      'packages/waku/src/lib/vite-rsc/**/*',
-      'packages/create-waku/cli.js',
-    ],
+    files: ['packages/waku/cli.js', 'packages/create-waku/cli.js'],
     rules: {
       'import/no-unresolved': 'off',
     },

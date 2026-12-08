@@ -1,14 +1,3 @@
-import type { UserConfig } from 'vite';
-
-export type { Plugin as VitePlugin } from 'vite';
-
-// HACK I don't know why this works.
-declare global {
-  interface ImportMeta {
-    readonly env: ImportMetaEnv;
-  }
-}
-
 export interface Config {
   /**
    * The base path for serve HTTP.
@@ -42,12 +31,14 @@ export interface Config {
    * Defaults to "waku/adapters/node" or other platform-specific adapters based on environment variables.
    */
   unstable_adapter?: string;
-  /**
-   * Vite configuration options.
-   * See https://vite.dev/guide/api-environment-plugins.html#environment-api-for-plugins
-   * for how to configure or enable plugins per environment.
-   */
-  vite?: UserConfig | undefined;
+  /** Keep previous output when prerendering a subset of routes. */
+  unstable_preserveBuildOutput?: boolean;
+  /** Packages loaded by the Node runtime instead of bundled into the server. */
+  unstable_serverExternals?: string[];
+  /** Map Parcel package specifiers to entries resolved from the app. */
+  unstable_parcelPackageAliases?: Record<string, string>;
+  /** Enable Parcel scope hoisting for compatible app graphs. */
+  unstable_parcelScopeHoist?: boolean;
 }
 
 export function defineConfig(config: Config) {

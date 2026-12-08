@@ -1,3 +1,4 @@
+import { getBasePath, getRscBase } from './bundle-config.js';
 import { addBase } from './path.js';
 
 export function encodeRscPath(rscPath: string) {
@@ -36,11 +37,8 @@ export function decodeRscPath(encoded: string) {
 export function formatRscUrl(rscPath: string, baseUrl: string | URL): URL {
   const url = new URL(baseUrl);
   url.pathname = addBase(
-    '/' +
-      (import.meta.env?.WAKU_CONFIG_RSC_BASE ?? 'RSC') +
-      '/' +
-      encodeRscPath(rscPath),
-    import.meta.env?.WAKU_CONFIG_BASE_PATH ?? '/',
+    '/' + getRscBase() + '/' + encodeRscPath(rscPath),
+    getBasePath(),
   );
   return url;
 }

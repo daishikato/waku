@@ -1,5 +1,6 @@
 import { startTransition, useEffect } from 'react';
 import {
+  unstable_isDevelopmentBuild as isDevelopmentBuild,
   useMergeElements_UNSTABLE as useMergeElements,
   useRegisterRscReloadListener_UNSTABLE as useRegisterRscReloadListener,
 } from 'waku/minimal/client';
@@ -22,7 +23,7 @@ export function useHmrRefetch({
   const registerRscReloadListener = useRegisterRscReloadListener();
   const cache = useRouterCache();
   useEffect(() => {
-    if (import.meta.hot) {
+    if (isDevelopmentBuild()) {
       const refetchRouteOnHmr = () => {
         const settledRoute = getSettledRoute();
         onBeforeRefetch?.();

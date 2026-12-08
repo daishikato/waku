@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { DEV_BUILD_ID } from '../src/lib/constants.js';
 import { ETAGS_HEADER, ETAGS_ID } from '../src/lib/utils-isomorphic/etags.js';
 import { callServerRsc } from '../src/minimal/client-runtime.js';
 import { clearInitialRscEntries } from '../src/minimal/client-utils/initial-rsc-store.js';
@@ -25,7 +26,7 @@ import {
 } from '../src/router/isomorphic-utils/router-protocol.js';
 
 const decode = vi.hoisted(() => vi.fn());
-vi.mock('react-server-dom-webpack/client', () => ({
+vi.mock('react-server-dom-parcel/client', () => ({
   default: {
     createFromFetch: async (response: Promise<Response>) => {
       const elements = decode();
@@ -510,7 +511,7 @@ test('a navigation started from unstable_onSuperseded supersedes the newer one',
 });
 
 test('an HMR refetch cancels a pending navigation without reporting it superseded', async () => {
-  Object.defineProperty(import.meta, 'hot', { configurable: true, value: {} });
+  vi.stubEnv('WAKU_BUILD_ID', DEV_BUILD_ID);
   try {
     const view = await mount();
     const slowResponse = deferred<Record<string, unknown>>({});
@@ -547,7 +548,7 @@ test('an HMR refetch cancels a pending navigation without reporting it supersede
     expect(view.container.textContent).toBe('refreshed start');
     expect(onSuperseded).not.toHaveBeenCalled();
   } finally {
-    Reflect.deleteProperty(import.meta, 'hot');
+    vi.unstubAllEnvs();
   }
 });
 

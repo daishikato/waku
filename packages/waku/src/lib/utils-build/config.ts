@@ -21,7 +21,10 @@ export function resolveConfig(config: Config | undefined): Required<Config> {
     privateDir: 'private',
     rscBase: 'RSC',
     unstable_adapter: getDefaultAdapter(),
-    vite: undefined,
+    unstable_preserveBuildOutput: false,
+    unstable_serverExternals: [],
+    unstable_parcelPackageAliases: {},
+    unstable_parcelScopeHoist: false,
     ...config,
   };
 

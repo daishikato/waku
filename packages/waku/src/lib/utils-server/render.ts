@@ -1,6 +1,8 @@
 import type { RenderHtml, RenderHtmlFallback, RenderRsc } from '../types.js';
 import { ETAGS_ID } from '../utils-isomorphic/etags.js';
 import { getDigestIfRenderCancellation } from '../utils-isomorphic/render-cancellation.js';
+import type { createHtmlRenderer } from './render-html.js';
+import type { createHtmlFallback } from './ssr.js';
 import { renderWithWeakPromises } from './weak-promise-stream.js';
 
 const validateRscElementIds = (elements: Record<string, unknown>) => {
@@ -28,9 +30,12 @@ export function createRenderUtils({
     options?: object,
     extraOptions?: object,
   ) => ReadableStream;
-  loadSsrEntryModule: () => Promise<
-    typeof import('../vite-entries/entry.ssr.js')
-  >;
+  loadSsrEntryModule: () => Promise<{
+    INTERNAL_renderHtmlStream: ReturnType<typeof createHtmlRenderer>;
+    INTERNAL_renderHtmlFallback: (
+      options?: Parameters<typeof createHtmlFallback>[2],
+    ) => Promise<string>;
+  }>;
   buildId: string;
   createDebugChannel?:
     | (() => {

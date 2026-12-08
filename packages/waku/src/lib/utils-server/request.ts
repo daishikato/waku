@@ -50,7 +50,7 @@ const loadServerFunction = async (
 
 export async function getInput(
   req: Request,
-  config: Omit<Required<Config>, 'vite'>,
+  config: Required<Config>,
   temporaryReferences: unknown,
   decodeReply: (body: string | FormData, options?: object) => Promise<unknown>,
   decodeAction: (body: FormData) => Promise<() => Promise<void>> | null,
