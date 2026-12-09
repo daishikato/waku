@@ -41,11 +41,14 @@ import adapter from 'waku/adapters/cloudflare';
 export default adapter(fsRouter(import.meta.glob('./pages/**/*.{tsx,ts}')));
 ```
 
-Add `@cloudflare/vite-plugin` to your `waku.config.ts`:
+Add `@cloudflare/vite-plugin` and these environment settings to your `waku.config.ts`, keeping the plugins it already has. With the template's config, the result is:
 
 ```ts
 // ./waku.config.ts
 import { cloudflare } from '@cloudflare/vite-plugin';
+import babel from '@rolldown/plugin-babel';
+import tailwindcss from '@tailwindcss/vite';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'waku/config';
 
 export default defineConfig({
@@ -73,6 +76,9 @@ export default defineConfig({
       },
     },
     plugins: [
+      tailwindcss(),
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
       cloudflare({
         viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },
         inspectorPort: false,
