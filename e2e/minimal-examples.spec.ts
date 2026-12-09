@@ -57,7 +57,13 @@ test.describe('minimal examples coverage', () => {
 
   test('passes client children through minimal Slot/Children', async ({
     page,
+    request,
   }) => {
+    // SSR hides reserved payload keys such as _buildId, like the client does.
+    const html = await (
+      await request.get(`http://localhost:${port}/children`)
+    ).text();
+    expect(html).toContain('<p data-testid="element-ids">App</p>');
     await page.goto(`http://localhost:${port}/children`);
     await waitForHydration(page);
     await expect(page.getByTestId('children-marker')).toHaveText(
