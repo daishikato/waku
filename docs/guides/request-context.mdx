@@ -82,7 +82,7 @@ export default requestDataInterceptor;
 With a custom `waku.server.tsx` using `createPages`, register the same logic through `createInterceptor`:
 
 ```ts
-import { getRequest } from 'waku/router/server';
+import { createPages, getRequest } from 'waku/router/server';
 import { runWithRequestData } from './lib/request-data.js';
 
 createPages(async ({ createPage, createInterceptor }) => {

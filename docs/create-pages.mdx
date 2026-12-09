@@ -347,7 +347,7 @@ export const getConfig = async () => {
 };
 ```
 
-Client route helpers read a path as a pattern, so pass `exactPath: true` to `unstable_createRouteHref`, `unstable_matchRouteParams`, `useParams_UNSTABLE`, `useSearch_UNSTABLE`, and `useSetSearch_UNSTABLE` for an exact path.
+Client route helpers read a path as a pattern, so pass `exactPath: true` to `unstable_createRouteHref`, `unstable_matchRouteParams` (from `waku/router/client-core`), `useParams_UNSTABLE`, `useSearch_UNSTABLE`, and `useSetSearch_UNSTABLE` for an exact path.
 
 ### Router paths type safety
 

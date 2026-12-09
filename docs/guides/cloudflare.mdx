@@ -258,14 +258,6 @@ export default adapter(fsRouter(import.meta.glob('./pages/**/*.{tsx,ts}')), {
 });
 ```
 
-You must also make sure that all of your pages and layouts are defined as static by exporting a getConfig function that specifies `render: 'static'`. For example, in `./src/pages/index.tsx`:
-
-```ts
-export const getConfig = async () => {
-  return {
-    render: 'static',
-  } as const;
-};
-```
+All pages and layouts must be static. That is the default for files in `src/pages`, so only a file whose `getConfig` returns `render: 'dynamic'` needs a change.
 
 Then run `npm run build` to build the static assets into the `dist/public` folder, and deploy with `npx wrangler deploy`.
