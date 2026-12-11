@@ -357,8 +357,10 @@ export type PropsForPages<
   Path extends string,
   ExactPath extends boolean | undefined = undefined,
 > = Prettify<
-  Omit<RouteProps<PathProp<NormalizePath<Path>>>, 'hash'> &
-    (ExactPath extends true ? {} : SlugTypes<Path>) &
+  Omit<RouteProps<PathProp<NormalizePath<Path>>>, 'hash' | 'query'> & {
+    /** The request query without `?`. Dynamic pages only; static pages get none. */
+    query?: string;
+  } & (ExactPath extends true ? {} : SlugTypes<Path>) &
     SearchProps<Path>
 >;
 

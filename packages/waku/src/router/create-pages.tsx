@@ -1137,7 +1137,8 @@ export function createPages<
           (options) =>
             ({
               ...getPropsMapping(options.routePath),
-              ...(options.query ? { query: options.query } : {}),
+              // Static pages are rendered without a request query.
+              ...(isStatic ? {} : { query: options.query ?? '' }),
               ...(searchCodec
                 ? {
                     search: parseSearchOrThrow(
