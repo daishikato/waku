@@ -357,9 +357,10 @@ export type PropsForPages<
   Path extends string,
   ExactPath extends boolean | undefined = undefined,
 > = Prettify<
-  Omit<RouteProps<PathProp<NormalizePath<Path>>>, 'hash'> &
-    (ExactPath extends true ? {} : SlugTypes<Path>) &
-    SearchProps<Path>
+  Omit<RouteProps<PathProp<NormalizePath<Path>>>, 'hash'> & {
+    /** The route params by name; empty for an exact path. */
+    params: RouteParams<Path, ExactPath>;
+  } & SearchProps<Path>
 >;
 
 type GetResponseType<Response extends { render: string }> =
