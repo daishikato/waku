@@ -1483,6 +1483,8 @@ export const ClientComponent = () => {
 
 In Node.js environments, `process.env` may also be used.
 
+`waku build` always builds for production: it sets `NODE_ENV` to `production`, also when the shell or a `.env` file sets another value.
+
 ## Deployment
 
 Some targets below use your own `./src/waku.server.tsx`, which does not load `./src/middleware` on its own; see [Middleware](https://waku.gg/guides/middleware) to pass it to the adapter.

@@ -33,3 +33,19 @@ test('build fails when static pages throw during prerendering', async () => {
   );
   expect(log).toContain('Unexpected error inside Suspense');
 });
+
+test('builds for production when NODE_ENV is development', async () => {
+  const error = await execAsync(`node ${waku} build`, {
+    cwd: fixtureDir,
+    env: { ...process.env, NODE_ENV: 'development' },
+  }).then(
+    () => {
+      throw new Error('build should fail');
+    },
+    (e: { stderr: string }) => e,
+  );
+  const aggregate = error.stderr.slice(error.stderr.indexOf('AggregateError'));
+  expect(aggregate).toContain(
+    'An error occurred in the Server Components render',
+  );
+});
