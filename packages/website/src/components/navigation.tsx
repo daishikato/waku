@@ -83,20 +83,12 @@ type LinkProps = {
   };
 };
 
-const HomeLink = ({ link }: LinkProps) => {
+const HomeLink = ({ link }: { link: (typeof docs)[number] }) => {
   const setIsMenuOpen = useSetAtom(menuAtom);
-  const setDestination = useSetAtom(destinationAtom);
 
   return (
     <div>
-      <Link
-        to="/"
-        onClick={() => {
-          setDestination(link.to?.split('/#')?.[1] as string);
-          setIsMenuOpen(false);
-        }}
-        className={linkClassNames}
-      >
+      <Link to={link.to} onClick={() => setIsMenuOpen(false)} className={linkClassNames}>
         {link.label}
       </Link>
     </div>
@@ -191,7 +183,7 @@ const docs = [
   { to: '/#deployment', label: 'Deployment' },
   // { to: '/#community', label: 'Community' },
   // { to: '/#roadmap', label: 'Roadmap' },
-];
+] as const;
 
 const links = [
   { to: '/blog', icon: 'book', label: 'Blog' },

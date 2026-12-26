@@ -17,11 +17,6 @@ export const Destination = () => {
       setTimeout(() => {
         scrollTo('top');
       }, 100);
-    } else if (destination) {
-      setTimeout(() => {
-        scrollTo(destination);
-        setDestination('');
-      }, 800);
     }
   }, [destination, setDestination]);
 

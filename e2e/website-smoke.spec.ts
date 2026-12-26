@@ -55,6 +55,13 @@ test.describe('website smoke test', () => {
     await expect.poll(() => page.title()).toMatch(/^Waku/);
   });
 
+  test('links to the sections of the home page from the guides', async ({ page }) => {
+    await page.goto(`http://localhost:${port}/guides`);
+    await page.getByRole('navigation').getByRole('link', { name: 'Styling', exact: true }).click();
+    await expect(page).toHaveURL(`http://localhost:${port}/#styling`);
+    await expect(page.getByRole('heading', { name: 'Styling', exact: true })).toBeInViewport();
+  });
+
   test('serves an index of the docs for LLMs', async ({ request }) => {
     const response = await request.get(`http://localhost:${port}/llms.txt`);
     expect(response.ok()).toBe(true);
