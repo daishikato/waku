@@ -46,11 +46,7 @@ export const Navigation = ({ isHome }: NavigationProps) => {
         </div>
         <div className="relative flex max-h-full w-full max-w-64 flex-col gap-0.5 md:left-auto xl:grow xl:gap-1.5">
           {docs.map((link) => {
-            return isHome ? (
-              <DocLink key={link.to} link={link} />
-            ) : (
-              <HomeLink key={link.to} link={link} />
-            );
+            return <DocLink key={link.to} link={link} />;
           })}
         </div>
         <ul className="relative z-100 mx-auto flex w-full max-w-64 shrink-0 flex-col items-center justify-center gap-3 text-center">
@@ -75,7 +71,7 @@ type LinkProps = {
   };
 };
 
-const HomeLink = ({ link }: { link: (typeof docs)[number] }) => {
+const DocLink = ({ link }: { link: (typeof docs)[number] }) => {
   const setIsMenuOpen = useSetAtom(menuAtom);
 
   return (
@@ -83,35 +79,6 @@ const HomeLink = ({ link }: { link: (typeof docs)[number] }) => {
       <Link to={link.to} onClick={() => setIsMenuOpen(false)} className={linkClassNames}>
         {link.label}
       </Link>
-    </div>
-  );
-};
-
-const DocLink = ({ link }: LinkProps) => {
-  const setIsMenuOpen = useSetAtom(menuAtom);
-
-  return (
-    <div>
-      <a
-        href={link.to}
-        onClick={(event) => {
-          if (
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
-          event.preventDefault();
-          scrollTo(link.to?.split('/#')?.[1] as string);
-          setIsMenuOpen(false);
-        }}
-        className={linkClassNames}
-      >
-        {link.label}
-      </a>
     </div>
   );
 };
