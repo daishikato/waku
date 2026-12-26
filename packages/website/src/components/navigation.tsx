@@ -76,7 +76,7 @@ const DocLink = ({ link }: { link: (typeof docs)[number] }) => {
 
   return (
     <div>
-      <Link to={link.to} onClick={() => setIsMenuOpen(false)} className={linkClassNames}>
+      <Link to={link.to} scroll onClick={() => setIsMenuOpen(false)} className={linkClassNames}>
         {link.label}
       </Link>
     </div>
