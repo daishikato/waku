@@ -3,7 +3,14 @@ import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect } from '@playwright/test';
-import { getAvailablePort, runShell, terminate, test, waitForPortReady } from './utils.js';
+import {
+  getAvailablePort,
+  runShell,
+  terminate,
+  test,
+  waitForHydration,
+  waitForPortReady,
+} from './utils.js';
 
 const execAsync = promisify(exec);
 
@@ -64,6 +71,15 @@ test.describe('website smoke test', () => {
     await sidebar.getByRole('link', { name: 'Routing', exact: true }).click();
     await expect(page).toHaveURL(`http://localhost:${port}/#routing`);
     await expect(page.getByRole('heading', { name: 'Routing', exact: true })).toBeInViewport();
+  });
+
+  test('returns to a section from the sidebar at an address with a query', async ({ page }) => {
+    await page.goto(`http://localhost:${port}/?a=b#styling`);
+    await waitForHydration(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByRole('navigation').getByRole('link', { name: 'Styling', exact: true }).click();
+    await expect(page).toHaveURL(`http://localhost:${port}/#styling`);
+    await expect(page.getByRole('heading', { name: 'Styling', exact: true })).toBeInViewport();
   });
 
   test('serves an index of the docs for LLMs', async ({ request }) => {
