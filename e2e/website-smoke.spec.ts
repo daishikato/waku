@@ -65,6 +65,7 @@ test.describe('website smoke test', () => {
   test('links to the sections of the home page from the sidebar', async ({ page }) => {
     const sidebar = page.getByRole('navigation');
     await page.goto(`http://localhost:${port}/guides`);
+    await waitForHydration(page);
     await sidebar.getByRole('link', { name: 'Styling', exact: true }).click();
     await expect(page).toHaveURL(`http://localhost:${port}/#styling`);
     await expect(page.getByRole('heading', { name: 'Styling', exact: true })).toBeInViewport();
