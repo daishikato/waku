@@ -3,7 +3,7 @@
 import cx from 'classnames';
 import { useAtom, useSetAtom } from 'jotai';
 import { Link } from 'waku';
-import { destinationAtom, menuAtom } from '../atoms';
+import { menuAtom } from '../atoms';
 import { Logo } from '../components/logo';
 import { Sponsors } from '../components/sponsors';
 import { scrollTo } from '../utils';
@@ -15,7 +15,6 @@ type NavigationProps = {
 
 export const Navigation = ({ isHome }: NavigationProps) => {
   const [isMenuOpen, setIsMenuOpen] = useAtom(menuAtom);
-  const setDestination = useSetAtom(destinationAtom);
 
   return (
     <nav
@@ -37,14 +36,7 @@ export const Navigation = ({ isHome }: NavigationProps) => {
               <Logo />
             </button>
           ) : (
-            <Link
-              to="/"
-              onClick={() => {
-                setDestination('nudge');
-                setIsMenuOpen(false);
-              }}
-              className={logoClassNames}
-            >
+            <Link to="/" onClick={() => setIsMenuOpen(false)} className={logoClassNames}>
               <Logo />
             </Link>
           )}
