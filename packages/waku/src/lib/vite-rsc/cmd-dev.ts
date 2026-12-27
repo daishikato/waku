@@ -9,7 +9,7 @@ loadDotEnv();
 
 const readConfigFiles = () =>
   JSON.stringify(
-    ['.env', '.env.local', 'waku.config.ts', 'waku.config.js'].map((file) => {
+    ['.env', '.env.local', ...CONFIG_FILES].map((file) => {
       try {
         return readFileSync(file, 'utf8');
       } catch {
