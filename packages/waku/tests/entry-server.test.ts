@@ -13,7 +13,7 @@ afterEach(() => {
 test('reads the environment of a request without copying it', async () => {
   vi.stubGlobal('__WAKU_SERVER_ENV__', undefined);
   const ownKeys = vi.fn(Reflect.ownKeys);
-  const env = new Proxy({ NAME: 'value' }, { ownKeys });
+  const env = new Proxy<Record<string, string>>({ NAME: 'value' }, { ownKeys });
   const response = await INTERNAL_runFetch(env, new Request('http://localhost/'));
   expect(await response.text()).toBe('value');
   expect(ownKeys).not.toHaveBeenCalled();
